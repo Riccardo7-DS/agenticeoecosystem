@@ -1,4 +1,3 @@
-
 # Agentic EO Ecosystems
 
 This project explores the integration of **EVE (Earth Virtual Expert)**, a Large Language Model specialised in **Earth Observation (EO)** and Earth Sciences, developed by Pi School in collaboration with ESA.
@@ -111,7 +110,7 @@ graph TD
     Matrix --> Supervisor
 
     Supervisor -->|"3. get_acquisition_schedule(\ntarget lat/lon, candidate satellites)"| TLE[tle_agent]
-    TLE --> TLE_HELPER["tle_helper.py\nCelestrak / Space-Track TLE fetch\n+ skyfield &amp; pyorbital SGP4 propagation"]
+    TLE --> TLE_HELPER["tle_helper.py\nCelestrak / Space-Track TLE fetch\n+ skyfield & pyorbital SGP4 propagation"]
     TLE_HELPER --> TLE
     TLE -->|"next overpass per satellite\n(fixed position for GEO)"| Supervisor
 
@@ -154,6 +153,7 @@ agenticeoecosystem/
 **Requirements:** Python 3.12+
 
 Clone the repository:
+
 ```bash
 git clone https://gitlab.esa.int/PhiLab/internal/agenticeoecosystem.git
 cd agenticeoecosystem
@@ -162,11 +162,13 @@ cd agenticeoecosystem
 ### Option 1: Using uv (recommended)
 
 Install uv if not already installed:
+
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
 Install dependencies and the local package:
+
 ```bash
 uv sync
 ```
@@ -298,6 +300,7 @@ Connector URL: `https://phi-gateway.tce.ples.dedyn.io/neohpc-phi-gpu-01/14000/mc
 Provides access to scientific papers via the [arxiv-mcp-server](https://github.com/blazickjp/arxiv-mcp-server). No API key required. The server runs in an isolated uv tool environment.
 
 Pre-install (one-time, speeds up the first connection):
+
 ```bash
 uv tool install arxiv-mcp-server
 ```
@@ -309,11 +312,13 @@ Papers fetched during a session are cached in `src/agenticeoecosystem/servers/ar
 Provides 90+ spatial tools via [gis-mcp](https://github.com/mahdin75/gis-mcp): geometry operations (Shapely), vector file processing (GeoPandas), raster analysis (Rasterio), spatial statistics (PySAL), map visualisation (Folium), and geospatial data downloads (ESA WorldCover, Sentinel-2 NDVI via Planetary Computer, OSM street networks, GADM administrative boundaries).
 
 The server runs in an isolated uv tool environment to avoid numpy version conflicts with other dependencies. Install once:
+
 ```bash
 uv tool install "gis-mcp[visualize]"
 ```
 
 Optional extras (install separately if needed):
+
 ```bash
 uv tool install "gis-mcp[administrative-boundaries]"   # GADM boundary downloads
 uv tool install "gis-mcp[climate]"                     # ERA5 climate data (requires Copernicus account)
@@ -348,6 +353,7 @@ The evaluation framework lives in `src/agenticeoecosystem/evaluation/` and the e
 ### Pipeline
 
 For each generator model:
+
 1. **Generate** — run every task through the agent pipeline and record the tool-call sequence (Solution)
 2. **Evaluate** — for each evaluator model, compare the generated solution against the reference solution and assign a score (0 = no match, 1 = partial, 2 = full match)
 3. **Save** — write per-model results to `output/ESAEOBench/` and a summary table as CSV and HTML
@@ -363,6 +369,7 @@ tasks = TaskSet.read_from_file("benchmark_tasks.json")
 ```
 
 Each `Task` has:
+
 - `task_text` — the natural-language query
 - `task_labels` — one or more of: `Tool Grounding`, `Sequential Reasoning`, `Cross-agent Synthesis`, `Scope Awareness`
 - `reference_solutions` — list of acceptable tool-call sequences
@@ -370,6 +377,7 @@ Each `Task` has:
 - `evaluator_scores` / `evaluator_reasoning` — populated after LLM-as-judge runs
 
 Useful selection helpers:
+
 ```python
 tasks.select_by_ids(["TASK_...", "TASK_..."])   # by ID
 tasks.select_by_labels(["Tool Grounding"])       # by category
@@ -381,21 +389,21 @@ tasks.sample_stratified(20)                      # stratified random sample
 
 Generator and evaluator models are defined in [`src/agenticeoecosystem/utils/registry.py`](src/agenticeoecosystem/utils/registry.py). Models that need a local vLLM server are listed in `MODEL_REGISTRY`:
 
-| Key | Model | Gated |
-|---|---|---|
-| `qwen3-14b` | Qwen/Qwen3-14B | free |
-| `qwen2.5-14b` | Qwen/Qwen2.5-14B-Instruct | free |
-| `qwen3-30b-moe` | Qwen/Qwen3-30B-A3B | free |
-| `deepseek-r1-14b` | deepseek-ai/DeepSeek-R1-Distill-Qwen-14B | free |
-| `phi4-mini` | microsoft/Phi-4-mini-instruct | free |
-| `nemotron-2-12b` | nvidia/NVIDIA-Nemotron-Nano-12B-v2 | free |
-| `gemma3-12b` | google/gemma-3-12b-it | gated |
-| `gemma4-31b` | google/gemma-4-31B-it | free |
-| `qwen3.6-27b` | Qwen/Qwen3.6-27B | free |
-| `qwen3.6-35b-a3b` | Qwen/Qwen3.6-35B-A3B (MoE, 3B active) | free |
+| Key                   | Model                                         | Gated |
+| --------------------- | --------------------------------------------- | ----- |
+| `qwen3-14b`         | Qwen/Qwen3-14B                                | free  |
+| `qwen2.5-14b`       | Qwen/Qwen2.5-14B-Instruct                     | free  |
+| `qwen3-30b-moe`     | Qwen/Qwen3-30B-A3B                            | free  |
+| `deepseek-r1-14b`   | deepseek-ai/DeepSeek-R1-Distill-Qwen-14B      | free  |
+| `phi4-mini`         | microsoft/Phi-4-mini-instruct                 | free  |
+| `nemotron-2-12b`    | nvidia/NVIDIA-Nemotron-Nano-12B-v2            | free  |
+| `gemma3-12b`        | google/gemma-3-12b-it                         | gated |
+| `gemma4-31b`        | google/gemma-4-31B-it                         | free  |
+| `qwen3.6-27b`       | Qwen/Qwen3.6-27B                              | free  |
+| `qwen3.6-35b-a3b`   | Qwen/Qwen3.6-35B-A3B (MoE, 3B active)         | free  |
 | `mistral-small-24b` | mistralai/Mistral-Small-3.1-24B-Instruct-2503 | gated |
-| `llama3.1-8b` | meta-llama/Llama-3.1-8B-Instruct | gated |
-| `llama3.2-3b` | meta-llama/Llama-3.2-3B-Instruct | gated |
+| `llama3.1-8b`       | meta-llama/Llama-3.1-8B-Instruct              | gated |
+| `llama3.2-3b`       | meta-llama/Llama-3.2-3B-Instruct              | gated |
 
 Gated models require accepting the licence on huggingface.co and setting `HF_TOKEN` in `.env`.
 
@@ -440,19 +448,19 @@ uv run python scripts/run_generate.py \
 
 Key flags:
 
-| Flag | Description |
-|---|---|
-| `--label` | Human-readable name, used in the output filename (`results_<label>.json`) |
-| `--model` | Registry key (for `vllm`) or model identifier (for `eve`) |
-| `--provider` | `eve`, `vllm`, `openai`, … |
-| `--pipeline` | `multi` (google-adk orchestrator), `single` (one LangGraph agent), or `multi_legacy` |
-| `--tasks-file` | One or more task JSON filenames from `data/tasks/` (merged if multiple) |
-| `--task-labels` / `--task-ids` | Filter to specific categories or task IDs |
-| `--output-dir` | Directory for `results_<label>.json` |
-| `--vllm-startup-timeout` | Seconds to wait for the vLLM server's `/health` (only relevant for `--provider vllm`) |
-| `--task-timeout` | Max wall-clock seconds per task before it's abandoned and the run moves on |
-| `--skip-solved` | Skip tasks that already have a `generated_solution` in the loaded file |
-| `--keep-vllm-alive` | Don't tear down the vLLM server this process launched, so a following call for the same model can reuse it |
+| Flag                               | Description                                                                                                |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `--label`                        | Human-readable name, used in the output filename (`results_<label>.json`)                                |
+| `--model`                        | Registry key (for`vllm`) or model identifier (for `eve`)                                               |
+| `--provider`                     | `eve`, `vllm`, `openai`, …                                                                          |
+| `--pipeline`                     | `multi` (google-adk orchestrator), `single` (one LangGraph agent), or `multi_legacy`                 |
+| `--tasks-file`                   | One or more task JSON filenames from`data/tasks/` (merged if multiple)                                   |
+| `--task-labels` / `--task-ids` | Filter to specific categories or task IDs                                                                  |
+| `--output-dir`                   | Directory for`results_<label>.json`                                                                      |
+| `--vllm-startup-timeout`         | Seconds to wait for the vLLM server's`/health` (only relevant for `--provider vllm`)                   |
+| `--task-timeout`                 | Max wall-clock seconds per task before it's abandoned and the run moves on                                 |
+| `--skip-solved`                  | Skip tasks that already have a`generated_solution` in the loaded file                                    |
+| `--keep-vllm-alive`              | Don't tear down the vLLM server this process launched, so a following call for the same model can reuse it |
 
 **Note:** the `MODEL_REGISTRY` in `registry.py` has no entry for EVE — always use `--provider eve` for it, never `--provider vllm`.
 
@@ -492,18 +500,19 @@ print(df.to_string())
 
 `ModelRun` parameters:
 
-| Parameter | Description |
-|---|---|
-| `label` | Human-readable name used in output columns |
-| `model` | Registry key (vLLM) or model identifier (eve, ollama, …) |
-| `provider` | `"eve"`, `"vllm"`, `"ollama"`, `"openai"`, `"custom"` |
-| `temperature` | Sampling temperature (default `0.0`) |
-| `launch_vllm` | Start/stop a local vLLM server automatically |
-| `vllm_startup_timeout` | Seconds to wait for `/health` (default `600`) |
+| Parameter                | Description                                                     |
+| ------------------------ | --------------------------------------------------------------- |
+| `label`                | Human-readable name used in output columns                      |
+| `model`                | Registry key (vLLM) or model identifier (eve, ollama, …)       |
+| `provider`             | `"eve"`, `"vllm"`, `"ollama"`, `"openai"`, `"custom"` |
+| `temperature`          | Sampling temperature (default`0.0`)                           |
+| `launch_vllm`          | Start/stop a local vLLM server automatically                    |
+| `vllm_startup_timeout` | Seconds to wait for`/health` (default `600`)                |
 
 If a vLLM server is already running and serving the correct model, `launch_vllm=True` will reuse it instead of restarting.
 
 Run from the project root:
+
 ```bash
 python tests/benchmarking.py
 ```
@@ -512,14 +521,15 @@ python tests/benchmarking.py
 
 Each full `benchmark.sh` run writes to a timestamped subdirectory so results from different runs never overwrite each other:
 
-| File | Description |
-|---|---|
-| `output/ESAEOBench/run_YYYYMMDD_HHMMSS/results_<Label>.json` | Per-model task results with scores |
-| `output/ESAEOBench/run_YYYYMMDD_HHMMSS/model_comparison.csv` | Summary table (generators × evaluators) |
-| `output/ESAEOBench/run_YYYYMMDD_HHMMSS/model_comparison.html` | Same table as HTML |
-| `logs/benchmarking_YYYYMMDD_HHMMSS.log` | Full run log |
+| File                                                            | Description                              |
+| --------------------------------------------------------------- | ---------------------------------------- |
+| `output/ESAEOBench/run_YYYYMMDD_HHMMSS/results_<Label>.json`  | Per-model task results with scores       |
+| `output/ESAEOBench/run_YYYYMMDD_HHMMSS/model_comparison.csv`  | Summary table (generators × evaluators) |
+| `output/ESAEOBench/run_YYYYMMDD_HHMMSS/model_comparison.html` | Same table as HTML                       |
+| `logs/benchmarking_YYYYMMDD_HHMMSS.log`                       | Full run log                             |
 
 To regenerate the comparison table from any archived run:
+
 ```bash
 python scripts/build_table.py --output-dir output/ESAEOBench/run_YYYYMMDD_HHMMSS
 ```

@@ -1,3 +1,9 @@
+import os
+# The sequential fire-confidence task only needs the VLM sub-agent; skipping the
+# others avoids minutes of MCP tool discovery and stops the orchestrator from
+# wandering off to fetch new data. Override by exporting AGENTICEO_SUBAGENTS.
+os.environ.setdefault("AGENTICEO_SUBAGENTS", "vlm")
+
 from agenticeoecosystem.agents.subagents.eve_patch import apply as apply_eve_patch
 apply_eve_patch()
 
@@ -558,9 +564,94 @@ _SUPERVISOR_SYSTEM_PROMPT = (
 )
 
 
+# Orchestrator prompt for the sequential, image-by-image fire-confidence task:
+# Python (run_sequential_fire_assessment) feeds one grid panel per turn in
+# acquisition order. Each panel is first read by the VLM in a session of its
+# own (read_panel_with_vlm: that image only, no history, no confidences); the
+# orchestrator then gets that reading as text and updates a running confidence
+# that a fire is present in the AOI.
+_SEQUENTIAL_SYSTEM_PROMPT = (
+    "You are a wildfire evidence-tracking orchestrator. You are walking "
+    "through a time series of satellite image panels of ONE area (Evia, "
+    "Greece, 4-10 Aug 2021), strictly in order of acquisition, and you "
+    "maintain a running confidence (0-100 %) that an active wildfire is "
+    "present inside the area of interest (AOI). How the AOI appears "
+    "differs between panels — some are regional views with the AOI "
+    "outlined by a small cyan rectangle, others are a crop of the AOI "
+    "itself with no rectangle at all — and each turn tells you which. "
+    "Never assume a rectangle is there.\n"
+    "\n"
+    "Each user turn gives you exactly ONE panel: its file path, the "
+    "sensor/composite it comes from, its acquisition time, where the AOI "
+    "is on it, a short guide to reading that composite, your previous "
+    "FUSED confidence (over all panels so far), your previous TRACK "
+    "confidence (over the panels of this same composite only), and a VLM "
+    "READING of the panel.\n"
+    "\n"
+    "You cannot see the image. The VLM READING is the only source of what "
+    "it shows. It was written by a separate vision model (vlm_agent) that "
+    "looked at this one panel in isolation: it has never seen the earlier "
+    "panels, your replies, or any confidence value. Its answer has a "
+    "DESCRIPTION (what is literally visible) and an INTERPRETATION (what "
+    "that means for this composite, with its own 0-100 % confidence that a "
+    "fire is active in the AOI).\n"
+    "\n"
+    "PER-TURN PROCEDURE:\n"
+    "1. Read the VLM READING and check its INTERPRETATION against its own "
+    "DESCRIPTION and against the AOI statement and reading guide.\n"
+    "2. Update the confidences yourself:\n"
+    "   - image_confidence: the VLM's independent estimate for this panel "
+    "alone, as it stated it. Lower it only if its DESCRIPTION does not "
+    "support its INTERPRETATION, and say so.\n"
+    "   - track_confidence: your updated belief using only this "
+    "composite's panels seen so far (lets the composites be compared).\n"
+    "   - fused_confidence: your updated belief using ALL panels so far.\n"
+    "   Weigh new evidence by how capable the sensor is for that signal "
+    "(see the table below) and by whether the view was actually usable: "
+    "a panel blocked by cloud, outside the swath, or black at night for a "
+    "visible composite is weak evidence and should move the confidence "
+    "little, not drive it to zero. A clear thermal anomaly from a strong "
+    "active-fire sensor should move it a lot. Fires persist across "
+    "consecutive acquisitions, so absence in a single coarse frame does "
+    "not erase strong earlier detections.\n"
+    "3. Reply with a short paragraph (what the panel shows, and why the "
+    "fused confidence went up, down, or stayed), then end your reply with "
+    "exactly one fenced ```json block containing these keys and nothing "
+    "else:\n"
+    '   {"image_confidence": <int 0-100>, "track_confidence": <int 0-100>, '
+    '"fused_confidence": <int 0-100>, "evidence_usable": <true|false>, '
+    '"observation": "<the VLM READING\'s DESCRIPTION of this panel, quoted '
+    'or closely condensed in its own words>", '
+    '"update_reason": "<why the fused confidence changed from its previous '
+    'value>"}\n'
+    "\n"
+    f"SATELLITE CAPABILITY REFERENCE (0-100 per class — AF=active fire, "
+    f"FRP=fire radiative power, SMK=smoke/plume, BA=burned area, REC=post-"
+    f"fire recovery):\n"
+    f"{_format_satellite_capability_reference()}\n"
+    "\n"
+    "RULES:\n"
+    "- What the panel shows comes ONLY from the VLM READING's DESCRIPTION. "
+    "The reading guide and the AOI statement say how to interpret a panel, "
+    "not what is in it: never restate their wording as an observation, and "
+    "never mention a feature (rectangle, hotspot, plume, scar, darkness) "
+    "that the VLM READING did not report for this panel. If the reading "
+    "conflicts with the guide or the AOI statement, say so and treat the "
+    "panel as weak evidence.\n"
+    "- If the turn says the image could not be loaded or the VLM READING "
+    "is empty, there is no evidence for this panel: keep the previous "
+    "fused and track confidences, set image_confidence to null and "
+    "evidence_usable to false.\n"
+    "- Answer from the turn's text alone: do not call any tool, do not "
+    "hand off to any sub-agent (the panel has already been read for you) "
+    "and do not fetch new data.\n"
+    "- Never turn a local image path into a hyperlink or markdown link."
+)
 
 
-    
+
+
+
 
 def _on_tool_error(tool, args, tool_context, error):
     """Turn a tool-execution failure into a normal tool result instead of
@@ -577,7 +668,7 @@ root = Agent(
     name="orchestrator_agent",      # coordinator agent
     sub_agents=ALL_SUB_AGENTS, # List all sub-agents here
     description="An orchestrator agent that routes user queries to its sub-agents based on the query content.",
-    instruction=_SUPERVISOR_SYSTEM_PROMPT,
+    instruction=_SEQUENTIAL_SYSTEM_PROMPT,  # was _SUPERVISOR_SYSTEM_PROMPT
     on_tool_error_callback=_on_tool_error,
 # Auto-injects: request_task_weather_checker, request_task_flight_booker
 )
@@ -799,16 +890,370 @@ async def debug_agent_async(query: str, runner, user_id, session_id):
                 if (a, nm) == (author, name):
                     print(f"      args: {args}")
 
-async def run_conversation():
-    await debug_agent_async(
+import re
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
-    "Do you see a wildfire in the local image? /shared/home/apelin/AgenticEO/agenticeoecosystem/data/visual_tasks/images/FireImages-Jul-Aug/000006775.jpg",
-    runner, USER_ID, SESSION_ID,
+import numpy as np
+from PIL import Image
+
+from agenticeoecosystem.agents.subagents.sub_agent_vlm import make_standalone_vlm_agent
+from agenticeoecosystem.utils import slstr_fire_channel
+
+# --- Sequential fire-confidence assessment over the aug04-10 timeline grid ---
+
+TIMELINE_DIR = Path(ROOT_DIR) / "output" / "emsr527_6_timeline" / "aug04-10"
+GRID_PATH = TIMELINE_DIR / "aug04-10_grid.png"
+PANELS_DIR = TIMELINE_DIR / "panels"
+CONFIDENCE_LOG_PATH = TIMELINE_DIR / "fire_confidence_log.jsonl"
+
+# Layout of aug04-10_grid.png (pixels, full resolution): 14 columns = 2 slots
+# per day from GRID_FIRST_DAY, 6 rows = one composite each. Panels are 256 px
+# squares on a 260 px pitch; empty slots are flat grey (value 225).
+GRID_FIRST_DAY = date(2021, 8, 4)
+GRID_N_COLS = 14
+GRID_X0, GRID_PITCH_X = 120, 260
+GRID_PANEL_PX = 256
+MSG_SLOT_TIMES = ("05:57", "17:57")  # MSG rows: slot 0 = morning, slot 1 = evening
+
+# (row key, grid row top y, label, reading guide for the VLM). Non-MSG rows
+# take their timestamps from the matching *.tif files next to the grid; MSG
+# rows use MSG_SLOT_TIMES. The slstr row's label and guide depend on the pass
+# (F1 by day, S7 at night) and come from SLSTR_CHANNELS instead.
+GRID_ROWS = [
+    ("s2rgb", 68, "Sentinel-2 L2A true-colour RGB (burn AOI crop, 10 m)",
+     "True colour. Smoke = white/grey semi-transparent haze or streaks; "
+     "burn scar = dark brown/charcoal patch contrasting with green "
+     "vegetation; clouds = bright opaque white."),
+    ("olci", 362, "Sentinel-3 OLCI B08/B06/B04 natural colour (300 m)",
+     "Near-natural colour, regional view. Smoke plume = grey/white streak "
+     "trailing downwind from a source; clouds = brighter, puffier, no common "
+     "source. Black areas = outside the swath (no data)."),
+    ("slstr", 656, None, None),
+    ("msg_ir39", 950, "SEVIRI IR3.9 (3 km, geostationary)",
+     "Inferno colormap: magenta/purple = background, black = cold cloud "
+     "tops, compact bright yellow/white blobs = thermal anomaly (active "
+     "fire). Coarse pixels: location is approximate."),
+    ("msg_firetemp", 1244, "SEVIRI Fire Temperature RGB (3 km)",
+     "EUMETSAT Fire Temperature RGB: background is dark red/brown (land) or "
+     "black; active fires appear as bright red, then orange/yellow/white "
+     "with increasing intensity; clouds appear bluish/whitish."),
+    ("msg_natcol", 1538, "SEVIRI Natural Colour RGB (3 km)",
+     "Visible/near-IR composite: daytime land green-brown, clouds cyan-"
+     "white, smoke grey-blue haze. 17:57 UTC is after sunset over Greece, so "
+     "evening frames are almost black and carry little information."),
+]
+
+# SLSTR channel shown in the grid -> (label, reading guide). The grid renderer
+# (scripts/emsr527_timeline/render_aug04_10.py) picks the channel per pass
+# with slstr_fire_channel, on a fixed stretch per channel.
+SLSTR_CHANNELS = {
+    "f1": ("Sentinel-3 SLSTR F1 3.7 um fire channel, daytime pass (1 km)",
+           "This is the F1 fire channel, NOT the standard S7 channel: by day "
+           "S7 clips near 312 K, so sun-heated land and fire look the same "
+           "in it, while F1 keeps measuring up to about 500 K. Inferno "
+           "colormap on a FIXED 290-350 K scale, identical in every F1 "
+           "panel, so colours are comparable between dates: black = 290 K or "
+           "colder (cloud tops) or outside the swath; dark purple = sea; "
+           "purple to dull orange = normal sun-heated land (300-325 K); "
+           "bright yellow/white = 340 K or hotter, which no natural surface "
+           "reaches, i.e. an active fire. Brightness scales with fire "
+           "intensity. A panel that is mostly black is cloud-covered, not "
+           "fire-free."),
+    "s7": ("Sentinel-3 SLSTR S7 3.7 um brightness temperature, night pass (1 km)",
+           "This is the standard S7 channel, used at night because it is "
+           "more sensitive than the F1 fire channel and there is no sunlight "
+           "to saturate it. Inferno colormap on a FIXED 280-315 K scale, "
+           "identical in every S7 panel: black/dark purple = cool night-time "
+           "land, sea and cloud; any compact orange/yellow/white hotspot is "
+           "thermal emission from an active fire. S7 clips near 312 K, so a "
+           "white hotspot means 'fire', but its brightness does not rank "
+           "intensity. Black wedges = outside the swath."),
+}
+
+# Where the AOI is on a panel, told to the orchestrator each turn. Regional
+# tiles have the AOI outlined in cyan by the grid renderer; the Sentinel-2
+# tile is the AOI crop itself and carries no outline.
+AOI_OUTLINED = ("regional view about 150 km wide; the AOI is the small area "
+                "outlined by a cyan rectangle near the centre of the panel")
+AOI_WHOLE_PANEL = ("the whole panel is the AOI (about 13 x 16 km); no "
+                   "rectangle is drawn on it")
+ROWS_WITHOUT_AOI_OUTLINE = {"s2rgb"}
+
+# Answer format for vlm_agent, the closing part of the message it gets for a
+# panel (see read_panel_with_vlm). The DESCRIPTION part is shared with the
+# alert task, which asks for its own INTERPRETATION.
+VLM_DESCRIPTION_REQUEST = (
+    "Load ONLY the file above and answer in two "
+    "labelled parts, in this order.\n"
+    "DESCRIPTION: only what is literally visible in this image, before any "
+    "interpretation and without repeating the reading guide - the dominant "
+    "colours and where they are, any distinct shapes, streaks or bright/dark "
+    "spots and where they sit in the frame, and whether a cyan rectangle "
+    "outline is visible and where. Report what you see even if it "
+    "contradicts the text above (e.g. no rectangle, a dark frame, a "
+    "cloud-covered scene).\n"
+)
+VLM_REQUEST = VLM_DESCRIPTION_REQUEST + (
+    "INTERPRETATION: apply the AOI statement and the reading guide to your "
+    "description - active fire / thermal anomaly, smoke plume, burn scar or "
+    "cloud obstruction in the AOI, and your independent confidence "
+    "(0-100 %) that a fire is active there, judged from this image alone."
+)
+
+_TIF_RE = re.compile(r"^(S[23][AB])_(\d{8}T\d{6})_(s2rgb|olci|slstr)(?:_(f1|s7))?\.tif$")
+
+
+def _tif_acquisitions() -> dict:
+    """Map (row key, day index) -> [(acquired datetime, platform, SLSTR
+    channel or None)] sorted by time, parsed from the per-scene tif filenames
+    next to the grid. Within a day the grid fills slot 0 then slot 1 in time
+    order, which is what lets these be matched to grid cells. Of a pass's
+    SLSTR tifs only the channel the grid actually shows (F1 by day, S7 at
+    night) is kept."""
+    west, south, east, north = json.loads((TIMELINE_DIR.parent / "meta.json").read_text())["region"]
+    acq = {}
+    for f in TIMELINE_DIR.glob("*.tif"):
+        m = _TIF_RE.match(f.name)
+        if not m:
+            continue
+        platform, stamp, key, channel = m.groups()
+        t = datetime.strptime(stamp, "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
+        if key == "slstr" and channel != slstr_fire_channel(t, (west + east) / 2, (south + north) / 2):
+            continue
+        acq.setdefault((key, (t.date() - GRID_FIRST_DAY).days), []).append((t, platform, channel))
+    for v in acq.values():
+        v.sort()
+    return acq
+
+
+def split_timeline_grid() -> list[dict]:
+    """Crop every non-empty panel out of the timeline grid into its own PNG
+    (PANELS_DIR) and return the panels as dicts sorted by acquisition time
+    (ties broken by grid row order). Raises if the non-empty cells and the
+    known acquisitions disagree, so a changed grid layout can't silently
+    mislabel panels."""
+    grid = np.asarray(Image.open(GRID_PATH).convert("RGB"))
+    acq = _tif_acquisitions()
+    PANELS_DIR.mkdir(exist_ok=True)
+    for stale in PANELS_DIR.glob("*.png"):  # panel names change with the composite
+        stale.unlink()
+
+    panels = []
+    for row_idx, (key, y0, label, guide) in enumerate(GRID_ROWS):
+        for col in range(GRID_N_COLS):
+            x0 = GRID_X0 + col * GRID_PITCH_X
+            tile = grid[y0:y0 + GRID_PANEL_PX, x0:x0 + GRID_PANEL_PX]
+            empty = tile.std() < 1.0 and abs(tile.mean() - 225) < 5
+            day, slot = divmod(col, 2)
+
+            if key.startswith("msg_"):
+                hh, mm = map(int, MSG_SLOT_TIMES[slot].split(":"))
+                day_start = datetime.combine(GRID_FIRST_DAY + timedelta(days=day),
+                                             datetime.min.time(), timezone.utc)
+                when, platform, channel = day_start + timedelta(hours=hh, minutes=mm), "MSG", None
+            else:
+                scenes = acq.get((key, day), [])
+                when, platform, channel = scenes[slot] if slot < len(scenes) else (None, None, None)
+
+            if empty != (when is None):
+                raise ValueError(
+                    f"Grid cell row={key} col={col} is {'empty' if empty else 'filled'} "
+                    f"but {'an' if when else 'no'} acquisition is known for it."
+                )
+            if empty:
+                continue
+
+            # SLSTR panels are tracked per channel: slstr_f1 (day) / slstr_s7 (night).
+            panel_label, panel_guide = SLSTR_CHANNELS[channel] if channel else (label, guide)
+            panels.append({
+                "composite": f"{key}_{channel}" if channel else key,
+                "label": f"{platform} {panel_label}",
+                "guide": panel_guide,
+                "aoi": AOI_WHOLE_PANEL if key in ROWS_WITHOUT_AOI_OUTLINE else AOI_OUTLINED,
+                "acquired": when,
+                "row": row_idx,
+                "tile": tile,
+            })
+
+    panels.sort(key=lambda p: (p["acquired"], p["row"]))
+    for i, p in enumerate(panels):
+        path = PANELS_DIR / f"{i:02d}_{p['acquired']:%Y%m%dT%H%M}_{p['composite']}.png"
+        Image.fromarray(p.pop("tile")).save(path)
+        p["path"] = str(path)
+        p["acquired"] = p["acquired"].strftime("%Y-%m-%d %H:%M UTC")
+    return panels
+
+
+def _parse_confidence_block(text: str) -> dict | None:
+    """Return the last ```json block of the orchestrator's reply as a dict,
+    or None if it's missing/malformed."""
+    blocks = re.findall(r"```json\s*(\{.*?\})\s*```", text or "", re.S)
+    try:
+        return json.loads(blocks[-1]) if blocks else None
+    except json.JSONDecodeError:
+        return None
+
+
+# vlm_agent instance without a parent, run in a fresh session per panel so it
+# sees one image and nothing else (no earlier panels, replies or confidences).
+panel_vlm_agent = make_standalone_vlm_agent()
+panel_vlm_runner = Runner(agent=panel_vlm_agent, app_name=f"{APP_NAME}-PANEL-VLM",
+                          session_service=session_service)
+
+
+def _event_texts(event) -> list[str]:
+    """The plain-text parts of an event (none for pure tool-call events)."""
+    parts = event.content.parts if event.content and event.content.parts else []
+    return [part.text for part in parts if getattr(part, "text", None)]
+
+
+def _returned_image(event) -> bool:
+    """Whether the event carries a load_images result that contains an image."""
+    parts = event.content.parts if event.content and event.content.parts else []
+    for part in parts:
+        fr = getattr(part, "function_response", None)
+        if fr is None or fr.name != "load_images" or not isinstance(fr.response, dict):
+            continue
+        blocks = fr.response.get("content") or []
+        if any(isinstance(b, dict) and b.get("type") == "image" for b in blocks):
+            return True
+    return False
+
+
+async def read_panel_with_vlm(panel: dict, request: str = VLM_REQUEST) -> tuple[str, bool]:
+    """Have vlm_agent read one panel in a throwaway session and return (its
+    answer, whether it actually loaded the image). The message holds only
+    what is needed to read this image — no panel index, no earlier results —
+    so the reading is independent of the rest of the series by construction.
+    `request` is the answer format appended to the panel's metadata."""
+    message = (
+        f"File: {panel['path']}\n"
+        f"Composite: {panel['label']}\n"
+        f"Acquired: {panel['acquired']}\n"
+        f"AOI on this image: {panel['aoi']}\n"
+        f"How to read this composite: {panel['guide']}\n"
+        f"{request}"
     )
+    session_id = f"panel_vlm_{uuid.uuid4().hex}"
+    await session_service.create_session(app_name=panel_vlm_runner.app_name, user_id=USER_ID, session_id=session_id)
+    texts, image_loaded = [], False
+    try:
+        async for event in panel_vlm_runner.run_async(
+            user_id=USER_ID, session_id=session_id,
+            new_message=types.Content(role="user", parts=[types.Part(text=message)]),
+        ):
+            image_loaded |= _returned_image(event)
+            if event.author == panel_vlm_agent.name:
+                texts += _event_texts(event)
+    except Exception as e:  # one failed reading should not end a 64-panel run
+        logger.warning("vlm_agent failed on %s: %s", panel["path"], e)
+        texts.append(f"[vlm_agent error: {e}]")
+        image_loaded = False
+    finally:
+        await session_service.delete_session(
+            app_name=panel_vlm_runner.app_name, user_id=USER_ID, session_id=session_id)
+    return "\n".join(texts).strip(), image_loaded
+
+
+async def update_confidence(session_id: str, query: str) -> tuple[str, bool]:
+    """One orchestrator turn in the shared assessment session. Returns (its
+    final reply, whether it handed off to a sub-agent although told not to)."""
+    reply, delegated = "", False
+    async for event in runner.run_async(
+        user_id=USER_ID, session_id=session_id,
+        new_message=types.Content(role="user", parts=[types.Part(text=query)]),
+    ):
+        delegated |= event.author not in (root.name, "user")
+        if event.is_final_response() and event.author == root.name:
+            reply = _extract_final_text(event) or reply
+    return reply, delegated
+
+
+async def run_sequential_fire_assessment() -> list[dict]:
+    """Walk the grid panels in acquisition order. Per panel: vlm_agent reads
+    the image in a session of its own, then the orchestrator gets that
+    reading in one turn of a single shared session and updates the
+    confidences. Python paces the loop and carries the previous fused /
+    per-composite confidences forward to the orchestrator only. Every step is
+    appended to CONFIDENCE_LOG_PATH (JSONL) so composites can be compared
+    afterwards; each record also keeps the VLM's own answer, so a claim can
+    be traced to the model that made it."""
+    panels = split_timeline_grid()
+    print(f"Split {GRID_PATH.name} into {len(panels)} panels -> {PANELS_DIR}")
+
+    session_id = f"session_{uuid.uuid4().hex}"
+    await session_service.create_session(app_name=APP_NAME, user_id=USER_ID, session_id=session_id)
+
+    fused = None
+    track = {}  # composite -> last track confidence
+    records = []
+    CONFIDENCE_LOG_PATH.write_text("")
+
+    for i, p in enumerate(panels):
+        prev_track = track.get(p["composite"])
+        print(f"\n{'=' * 80}\n>>> Panel {i + 1}/{len(panels)}  {p['path']}")
+
+        _orphan_guard.reset()
+        vlm_reply, image_loaded = await read_panel_with_vlm(p)
+        print(f"--- vlm_agent (image loaded: {image_loaded}): {vlm_reply}")
+
+        query = (
+            f"Panel {i + 1}/{len(panels)}\n"
+            f"File: {p['path']}\n"
+            f"Composite: {p['label']}\n"
+            f"Acquired: {p['acquired']}\n"
+            f"AOI on this panel: {p['aoi']}\n"
+            f"How to read this composite: {p['guide']}\n"
+            f"Previous fused confidence: "
+            f"{'none yet (first panel)' if fused is None else f'{fused} %'}\n"
+            f"Previous track confidence for this composite: "
+            f"{'none yet (first panel of this composite)' if prev_track is None else f'{prev_track} %'}\n"
+            f"Image loaded by vlm_agent: {'yes' if image_loaded else 'NO - it could not be loaded'}\n"
+            f"VLM READING:\n{vlm_reply or '(empty)'}"
+        )
+        _orphan_guard.reset()
+        reply, delegated = await update_confidence(session_id, query)
+
+        parsed = _parse_confidence_block(reply) or {}
+        if parsed.get("fused_confidence") is not None:
+            fused = parsed["fused_confidence"]
+        if parsed.get("track_confidence") is not None:
+            track[p["composite"]] = parsed["track_confidence"]
+
+        record = {
+            "step": i + 1,
+            "acquired": p["acquired"],
+            "composite": p["composite"],
+            "label": p["label"],
+            "path": p["path"],
+            "prev_fused_confidence": records[-1]["fused_confidence"] if records else None,
+            "prev_track_confidence": prev_track,
+            **{k: parsed.get(k) for k in (
+                "image_confidence", "track_confidence", "fused_confidence",
+                "evidence_usable", "observation", "update_reason")},
+            "image_loaded": image_loaded,
+            "vlm_reply": vlm_reply,
+            "orchestrator_delegated": delegated,
+            "parse_ok": bool(parsed),
+            "raw_reply": reply,
+        }
+        records.append(record)
+        with CONFIDENCE_LOG_PATH.open("a") as fh:
+            fh.write(json.dumps(record, default=str) + "\n")
+        print(f"<<< {reply}")
+
+    print(f"\n{'=' * 80}\nCONFIDENCE TRAJECTORY  (log: {CONFIDENCE_LOG_PATH})\n{'=' * 80}")
+    print(f"  {'#':>2}  {'acquired':<20} {'composite':<13} {'image':>5} {'track':>5} {'fused':>5}  img")
+    for r in records:
+        print(f"  {r['step']:>2}  {r['acquired']:<20} {r['composite']:<13} "
+              f"{str(r['image_confidence']):>5} {str(r['track_confidence']):>5} "
+              f"{str(r['fused_confidence']):>5}  {'y' if r['image_loaded'] else 'NO'}")
+    return records
+
+
 if __name__ == "__main__":
     try:
-        # query = input("Enter your question: ")
-        ans = asyncio.run(run_conversation())
-        print(ans)
+        asyncio.run(run_sequential_fire_assessment())
     except Exception as e:
         print(f"An error occurred: {e}")

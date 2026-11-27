@@ -13,7 +13,7 @@ from agenticeoecosystem.definitions import ROOT_DIR
 
 logger = logging.getLogger(__name__)
 
-_VLM_SYSTEM_PROMPT = """You are a VLM reasoning agent.
+_VLM_TOOL_RULES = """You are a VLM reasoning agent.
 
 You receive one or more file paths (a single image or a directory of images)
 and a natural-language request from an orchestrator agent. Use the
@@ -34,6 +34,10 @@ Rules:
   turn (a different path every time) before answering — do not answer after
   loading only one of them.
 - Always ground your answer in the images you were actually given.
+"""
+
+# Hand-back rule for the instance that runs as a sub-agent of the orchestrator.
+_VLM_HANDBACK_RULE = """\
 - Once you have loaded the relevant image(s) and formed your visual
   assessment, do NOT give the user a final answer yourself. Transfer control
   back to `orchestrator_agent` (call transfer_to_agent with
@@ -42,13 +46,25 @@ Rules:
   answer — it must wrap your findings into its required FEATURES ANALYSIS
   and DATA ACQUISITION PLAN output format, which you have no visibility into
   and must not attempt to reproduce yourself.
+"""
 
+# Replaces the hand-back rule for an instance that is run on its own (no
+# orchestrator in its session to hand back to).
+_VLM_DIRECT_ANSWER_RULE = """\
+- Once you have loaded the image(s), answer the request directly in your
+  response text, in the format it asks for. There is no other agent in this
+  conversation: do not try to transfer control or call any tool other than
+  `resolve_images` and `load_images`.
+"""
+
+_VLM_WILDFIRE_KNOWLEDGE = """
 Wildfire domain knowledge (apply when asked about wildfires, smoke, or burned
-areas — only visually observable cues apply, not thermal/SWIR/radar signals
-read directly). This image set is pulled from live fire-alert satellite
-passes and is NOT visually uniform from image to image — first work out
-which of these three regimes the image is in, since what smoke and burn scar
-look like differs between them:
+areas — visually observable cues and thermal/IR brightness-temperature
+imagery apply; radar/SAR imagery is out of scope for now: do not infer fire,
+smoke or burn scar from it). This image set is pulled from live fire-alert
+satellite passes and is NOT visually uniform from image to image — first
+work out which of these regimes the image is in, since what smoke and burn
+scar look like differs between them:
 - Clear daytime: ordinary natural colors — green/brown vegetation and soil,
   blue water, white puffy clouds. The majority case.
 - Smoke-hazed daytime: thick smoke aerosols scatter and redden sunlight, so
@@ -61,6 +77,14 @@ look like differs between them:
   this is city/town lighting, not fire, cloud, or smoke — and (b) soft
   diffuse white/lavender blooms, which are clouds lit by moonlight/airglow.
   Burn scars are invisible at night; don't claim to see one in this regime.
+- Thermal / IR (brightness-temperature composites such as SLSTR S7/F1,
+  SEVIRI IR3.9, FCI IR3.8): a colormap of temperature, not a photograph,
+  usable day and night. An active fire is a compact spot of a few pixels
+  clearly hotter (brighter on the colormap) than everything around it. By
+  day sun-heated land can make the whole background warm — a uniformly
+  warm background is NOT fire. At night any compact hot spot on the cold
+  background is a fire. Pixels are coarse (1-3 km), so location is
+  approximate. Smoke and burn scars are generally not visible here.
 
 A wildfire scene can show three independent visual features. When asked to
 assess wildfire presence, explicitly consider each rather than giving a
@@ -100,6 +124,8 @@ before you're willing to say a wildfire is evident, and don't let "the fire
 isn't currently active" soften a clear burn-scar identification into a "no."
 """
 
+_VLM_SYSTEM_PROMPT = _VLM_TOOL_RULES + _VLM_HANDBACK_RULE + _VLM_WILDFIRE_KNOWLEDGE
+
 toolset = [
     McpToolset(
         connection_params=StdioConnectionParams(
@@ -131,6 +157,24 @@ def _fetch_agent(toolset: list) -> Optional[Agent]:
         # gets transferred control with no idea what to do). Do NOT set it
         # here; the per-image token cost is instead controlled in load_images
         # (vlm_tools/server.py), which downscales before base64-encoding.
+    )
+
+
+def make_standalone_vlm_agent() -> Optional[Agent]:
+    """A second vlm_agent instance with no parent agent, for callers that run
+    the VLM in its own session (one image, no shared history) instead of
+    reaching it by transfer from the orchestrator. Without a parent ADK
+    injects no transfer_to_agent tool, and the prompt tells it to answer
+    directly instead of handing back."""
+    if not toolset:
+        logger.warning("Standalone VLM agent not initialized due to missing toolset.")
+        return None
+    return Agent(
+        model=vlm,
+        name="vlm_agent",
+        description="Describes and interprets one image per session, on its own.",
+        instruction=_VLM_TOOL_RULES + _VLM_DIRECT_ANSWER_RULE + _VLM_WILDFIRE_KNOWLEDGE,
+        tools=toolset,
     )
 
 

@@ -1,0 +1,2051 @@
+{
+  "info": {
+    "description": "FireImages-Jul-Aug smoke/burn-area classification labels",
+    "date_created": "2026-09-03"
+  },
+  "images": [
+    {
+      "id": 6054,
+      "file_name": "000006054.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6057,
+      "file_name": "000006057.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6062,
+      "file_name": "000006062.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6071,
+      "file_name": "000006071.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6072,
+      "file_name": "000006072.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6074,
+      "file_name": "000006074.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6078,
+      "file_name": "000006078.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6080,
+      "file_name": "000006080.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6083,
+      "file_name": "000006083.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6086,
+      "file_name": "000006086.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6087,
+      "file_name": "000006087.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6091,
+      "file_name": "000006091.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6095,
+      "file_name": "000006095.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6099,
+      "file_name": "000006099.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6104,
+      "file_name": "000006104.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6105,
+      "file_name": "000006105.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6107,
+      "file_name": "000006107.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6108,
+      "file_name": "000006108.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6116,
+      "file_name": "000006116.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6122,
+      "file_name": "000006122.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6123,
+      "file_name": "000006123.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6124,
+      "file_name": "000006124.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6125,
+      "file_name": "000006125.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6127,
+      "file_name": "000006127.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6134,
+      "file_name": "000006134.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6137,
+      "file_name": "000006137.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6145,
+      "file_name": "000006145.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6157,
+      "file_name": "000006157.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6161,
+      "file_name": "000006161.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6162,
+      "file_name": "000006162.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6164,
+      "file_name": "000006164.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6165,
+      "file_name": "000006165.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6166,
+      "file_name": "000006166.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6172,
+      "file_name": "000006172.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6173,
+      "file_name": "000006173.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6174,
+      "file_name": "000006174.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6176,
+      "file_name": "000006176.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6180,
+      "file_name": "000006180.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6181,
+      "file_name": "000006181.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6184,
+      "file_name": "000006184.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6187,
+      "file_name": "000006187.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6189,
+      "file_name": "000006189.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6201,
+      "file_name": "000006201.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6203,
+      "file_name": "000006203.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6213,
+      "file_name": "000006213.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6220,
+      "file_name": "000006220.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6223,
+      "file_name": "000006223.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6225,
+      "file_name": "000006225.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6228,
+      "file_name": "000006228.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6231,
+      "file_name": "000006231.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6233,
+      "file_name": "000006233.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6242,
+      "file_name": "000006242.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6245,
+      "file_name": "000006245.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6247,
+      "file_name": "000006247.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6253,
+      "file_name": "000006253.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6256,
+      "file_name": "000006256.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6258,
+      "file_name": "000006258.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6261,
+      "file_name": "000006261.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6265,
+      "file_name": "000006265.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6271,
+      "file_name": "000006271.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6276,
+      "file_name": "000006276.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6280,
+      "file_name": "000006280.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6286,
+      "file_name": "000006286.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6287,
+      "file_name": "000006287.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6288,
+      "file_name": "000006288.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6292,
+      "file_name": "000006292.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6296,
+      "file_name": "000006296.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6298,
+      "file_name": "000006298.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6302,
+      "file_name": "000006302.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6304,
+      "file_name": "000006304.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6308,
+      "file_name": "000006308.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6312,
+      "file_name": "000006312.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6322,
+      "file_name": "000006322.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6333,
+      "file_name": "000006333.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6339,
+      "file_name": "000006339.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6345,
+      "file_name": "000006345.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6348,
+      "file_name": "000006348.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6350,
+      "file_name": "000006350.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6352,
+      "file_name": "000006352.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6354,
+      "file_name": "000006354.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6357,
+      "file_name": "000006357.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6358,
+      "file_name": "000006358.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6360,
+      "file_name": "000006360.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6363,
+      "file_name": "000006363.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6368,
+      "file_name": "000006368.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6369,
+      "file_name": "000006369.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6370,
+      "file_name": "000006370.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6378,
+      "file_name": "000006378.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6382,
+      "file_name": "000006382.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6385,
+      "file_name": "000006385.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6387,
+      "file_name": "000006387.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6391,
+      "file_name": "000006391.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6393,
+      "file_name": "000006393.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6395,
+      "file_name": "000006395.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6400,
+      "file_name": "000006400.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6403,
+      "file_name": "000006403.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6405,
+      "file_name": "000006405.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6406,
+      "file_name": "000006406.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6409,
+      "file_name": "000006409.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6415,
+      "file_name": "000006415.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6417,
+      "file_name": "000006417.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6420,
+      "file_name": "000006420.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6423,
+      "file_name": "000006423.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6424,
+      "file_name": "000006424.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6426,
+      "file_name": "000006426.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6430,
+      "file_name": "000006430.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6434,
+      "file_name": "000006434.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6445,
+      "file_name": "000006445.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6447,
+      "file_name": "000006447.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6448,
+      "file_name": "000006448.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6449,
+      "file_name": "000006449.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6452,
+      "file_name": "000006452.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6455,
+      "file_name": "000006455.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6462,
+      "file_name": "000006462.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6464,
+      "file_name": "000006464.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6474,
+      "file_name": "000006474.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6482,
+      "file_name": "000006482.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6488,
+      "file_name": "000006488.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6490,
+      "file_name": "000006490.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6495,
+      "file_name": "000006495.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6498,
+      "file_name": "000006498.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6500,
+      "file_name": "000006500.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6506,
+      "file_name": "000006506.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6507,
+      "file_name": "000006507.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6509,
+      "file_name": "000006509.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6525,
+      "file_name": "000006525.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6528,
+      "file_name": "000006528.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6534,
+      "file_name": "000006534.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6537,
+      "file_name": "000006537.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6541,
+      "file_name": "000006541.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6542,
+      "file_name": "000006542.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6544,
+      "file_name": "000006544.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6545,
+      "file_name": "000006545.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6547,
+      "file_name": "000006547.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6548,
+      "file_name": "000006548.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6551,
+      "file_name": "000006551.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6554,
+      "file_name": "000006554.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6555,
+      "file_name": "000006555.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6556,
+      "file_name": "000006556.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6560,
+      "file_name": "000006560.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6571,
+      "file_name": "000006571.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6576,
+      "file_name": "000006576.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6590,
+      "file_name": "000006590.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6592,
+      "file_name": "000006592.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6595,
+      "file_name": "000006595.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6596,
+      "file_name": "000006596.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6599,
+      "file_name": "000006599.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6606,
+      "file_name": "000006606.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6613,
+      "file_name": "000006613.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6621,
+      "file_name": "000006621.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6622,
+      "file_name": "000006622.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6627,
+      "file_name": "000006627.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6629,
+      "file_name": "000006629.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6630,
+      "file_name": "000006630.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6634,
+      "file_name": "000006634.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6637,
+      "file_name": "000006637.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6644,
+      "file_name": "000006644.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6645,
+      "file_name": "000006645.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6646,
+      "file_name": "000006646.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6647,
+      "file_name": "000006647.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6653,
+      "file_name": "000006653.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6654,
+      "file_name": "000006654.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6656,
+      "file_name": "000006656.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6661,
+      "file_name": "000006661.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6663,
+      "file_name": "000006663.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6664,
+      "file_name": "000006664.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6671,
+      "file_name": "000006671.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6675,
+      "file_name": "000006675.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6681,
+      "file_name": "000006681.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6683,
+      "file_name": "000006683.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6685,
+      "file_name": "000006685.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6688,
+      "file_name": "000006688.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6689,
+      "file_name": "000006689.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6690,
+      "file_name": "000006690.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6691,
+      "file_name": "000006691.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6695,
+      "file_name": "000006695.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6702,
+      "file_name": "000006702.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6704,
+      "file_name": "000006704.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6705,
+      "file_name": "000006705.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6706,
+      "file_name": "000006706.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6711,
+      "file_name": "000006711.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6720,
+      "file_name": "000006720.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6725,
+      "file_name": "000006725.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6740,
+      "file_name": "000006740.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6744,
+      "file_name": "000006744.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6746,
+      "file_name": "000006746.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6748,
+      "file_name": "000006748.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6771,
+      "file_name": "000006771.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6775,
+      "file_name": "000006775.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6777,
+      "file_name": "000006777.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6782,
+      "file_name": "000006782.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6786,
+      "file_name": "000006786.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6793,
+      "file_name": "000006793.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6795,
+      "file_name": "000006795.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6810,
+      "file_name": "000006810.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6812,
+      "file_name": "000006812.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6816,
+      "file_name": "000006816.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6829,
+      "file_name": "000006829.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6831,
+      "file_name": "000006831.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6832,
+      "file_name": "000006832.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6842,
+      "file_name": "000006842.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6844,
+      "file_name": "000006844.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6853,
+      "file_name": "000006853.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6856,
+      "file_name": "000006856.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6864,
+      "file_name": "000006864.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6869,
+      "file_name": "000006869.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6873,
+      "file_name": "000006873.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6882,
+      "file_name": "000006882.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6892,
+      "file_name": "000006892.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6904,
+      "file_name": "000006904.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6906,
+      "file_name": "000006906.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6911,
+      "file_name": "000006911.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6919,
+      "file_name": "000006919.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6927,
+      "file_name": "000006927.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6934,
+      "file_name": "000006934.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6947,
+      "file_name": "000006947.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6955,
+      "file_name": "000006955.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6961,
+      "file_name": "000006961.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6968,
+      "file_name": "000006968.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6980,
+      "file_name": "000006980.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6982,
+      "file_name": "000006982.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6986,
+      "file_name": "000006986.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6995,
+      "file_name": "000006995.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 6998,
+      "file_name": "000006998.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 7000,
+      "file_name": "000007000.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 7001,
+      "file_name": "000007001.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 7018,
+      "file_name": "000007018.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 7022,
+      "file_name": "000007022.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 7023,
+      "file_name": "000007023.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 7024,
+      "file_name": "000007024.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 7027,
+      "file_name": "000007027.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 7042,
+      "file_name": "000007042.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 7048,
+      "file_name": "000007048.jpg",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "id": 7053,
+      "file_name": "000007053.jpg",
+      "width": 4096,
+      "height": 4096
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "image_id": 6054,
+      "category_id": 1
+    },
+    {
+      "id": 2,
+      "image_id": 6057,
+      "category_id": 2
+    },
+    {
+      "id": 3,
+      "image_id": 6074,
+      "category_id": 2
+    },
+    {
+      "id": 4,
+      "image_id": 6078,
+      "category_id": 3
+    },
+    {
+      "id": 5,
+      "image_id": 6083,
+      "category_id": 3
+    },
+    {
+      "id": 6,
+      "image_id": 6086,
+      "category_id": 1
+    },
+    {
+      "id": 7,
+      "image_id": 6095,
+      "category_id": 2
+    },
+    {
+      "id": 8,
+      "image_id": 6099,
+      "category_id": 3
+    },
+    {
+      "id": 9,
+      "image_id": 6104,
+      "category_id": 1
+    },
+    {
+      "id": 10,
+      "image_id": 6137,
+      "category_id": 3
+    },
+    {
+      "id": 11,
+      "image_id": 6164,
+      "category_id": 2
+    },
+    {
+      "id": 12,
+      "image_id": 6173,
+      "category_id": 1
+    },
+    {
+      "id": 13,
+      "image_id": 6174,
+      "category_id": 2
+    },
+    {
+      "id": 14,
+      "image_id": 6176,
+      "category_id": 2
+    },
+    {
+      "id": 15,
+      "image_id": 6184,
+      "category_id": 1
+    },
+    {
+      "id": 16,
+      "image_id": 6187,
+      "category_id": 2
+    },
+    {
+      "id": 17,
+      "image_id": 6189,
+      "category_id": 3
+    },
+    {
+      "id": 18,
+      "image_id": 6220,
+      "category_id": 1
+    },
+    {
+      "id": 19,
+      "image_id": 6231,
+      "category_id": 2
+    },
+    {
+      "id": 20,
+      "image_id": 6233,
+      "category_id": 2
+    },
+    {
+      "id": 21,
+      "image_id": 6245,
+      "category_id": 2
+    },
+    {
+      "id": 22,
+      "image_id": 6247,
+      "category_id": 2
+    },
+    {
+      "id": 23,
+      "image_id": 6253,
+      "category_id": 1
+    },
+    {
+      "id": 24,
+      "image_id": 6258,
+      "category_id": 1
+    },
+    {
+      "id": 25,
+      "image_id": 6261,
+      "category_id": 2
+    },
+    {
+      "id": 26,
+      "image_id": 6265,
+      "category_id": 2
+    },
+    {
+      "id": 27,
+      "image_id": 6271,
+      "category_id": 2
+    },
+    {
+      "id": 28,
+      "image_id": 6280,
+      "category_id": 3
+    },
+    {
+      "id": 29,
+      "image_id": 6286,
+      "category_id": 2
+    },
+    {
+      "id": 30,
+      "image_id": 6287,
+      "category_id": 2
+    },
+    {
+      "id": 31,
+      "image_id": 6288,
+      "category_id": 2
+    },
+    {
+      "id": 32,
+      "image_id": 6292,
+      "category_id": 2
+    },
+    {
+      "id": 33,
+      "image_id": 6296,
+      "category_id": 1
+    },
+    {
+      "id": 34,
+      "image_id": 6302,
+      "category_id": 2
+    },
+    {
+      "id": 35,
+      "image_id": 6308,
+      "category_id": 3
+    },
+    {
+      "id": 36,
+      "image_id": 6312,
+      "category_id": 2
+    },
+    {
+      "id": 37,
+      "image_id": 6333,
+      "category_id": 2
+    },
+    {
+      "id": 38,
+      "image_id": 6339,
+      "category_id": 3
+    },
+    {
+      "id": 39,
+      "image_id": 6350,
+      "category_id": 1
+    },
+    {
+      "id": 40,
+      "image_id": 6352,
+      "category_id": 3
+    },
+    {
+      "id": 41,
+      "image_id": 6354,
+      "category_id": 3
+    },
+    {
+      "id": 42,
+      "image_id": 6358,
+      "category_id": 2
+    },
+    {
+      "id": 43,
+      "image_id": 6360,
+      "category_id": 1
+    },
+    {
+      "id": 44,
+      "image_id": 6368,
+      "category_id": 3
+    },
+    {
+      "id": 45,
+      "image_id": 6370,
+      "category_id": 2
+    },
+    {
+      "id": 46,
+      "image_id": 6378,
+      "category_id": 3
+    },
+    {
+      "id": 47,
+      "image_id": 6382,
+      "category_id": 2
+    },
+    {
+      "id": 48,
+      "image_id": 6387,
+      "category_id": 2
+    },
+    {
+      "id": 49,
+      "image_id": 6391,
+      "category_id": 3
+    },
+    {
+      "id": 50,
+      "image_id": 6405,
+      "category_id": 2
+    },
+    {
+      "id": 51,
+      "image_id": 6406,
+      "category_id": 2
+    },
+    {
+      "id": 52,
+      "image_id": 6415,
+      "category_id": 3
+    },
+    {
+      "id": 53,
+      "image_id": 6420,
+      "category_id": 2
+    },
+    {
+      "id": 54,
+      "image_id": 6423,
+      "category_id": 2
+    },
+    {
+      "id": 55,
+      "image_id": 6424,
+      "category_id": 2
+    },
+    {
+      "id": 56,
+      "image_id": 6434,
+      "category_id": 2
+    },
+    {
+      "id": 57,
+      "image_id": 6445,
+      "category_id": 2
+    },
+    {
+      "id": 58,
+      "image_id": 6448,
+      "category_id": 2
+    },
+    {
+      "id": 59,
+      "image_id": 6452,
+      "category_id": 3
+    },
+    {
+      "id": 60,
+      "image_id": 6455,
+      "category_id": 2
+    },
+    {
+      "id": 61,
+      "image_id": 6462,
+      "category_id": 3
+    },
+    {
+      "id": 62,
+      "image_id": 6464,
+      "category_id": 2
+    },
+    {
+      "id": 63,
+      "image_id": 6474,
+      "category_id": 3
+    },
+    {
+      "id": 64,
+      "image_id": 6495,
+      "category_id": 2
+    },
+    {
+      "id": 65,
+      "image_id": 6498,
+      "category_id": 2
+    },
+    {
+      "id": 66,
+      "image_id": 6500,
+      "category_id": 2
+    },
+    {
+      "id": 67,
+      "image_id": 6506,
+      "category_id": 2
+    },
+    {
+      "id": 68,
+      "image_id": 6507,
+      "category_id": 2
+    },
+    {
+      "id": 69,
+      "image_id": 6525,
+      "category_id": 2
+    },
+    {
+      "id": 70,
+      "image_id": 6528,
+      "category_id": 3
+    },
+    {
+      "id": 71,
+      "image_id": 6537,
+      "category_id": 3
+    },
+    {
+      "id": 72,
+      "image_id": 6541,
+      "category_id": 3
+    },
+    {
+      "id": 73,
+      "image_id": 6545,
+      "category_id": 3
+    },
+    {
+      "id": 74,
+      "image_id": 6547,
+      "category_id": 2
+    },
+    {
+      "id": 75,
+      "image_id": 6554,
+      "category_id": 3
+    },
+    {
+      "id": 76,
+      "image_id": 6555,
+      "category_id": 3
+    },
+    {
+      "id": 77,
+      "image_id": 6571,
+      "category_id": 2
+    },
+    {
+      "id": 78,
+      "image_id": 6592,
+      "category_id": 3
+    },
+    {
+      "id": 79,
+      "image_id": 6596,
+      "category_id": 2
+    },
+    {
+      "id": 80,
+      "image_id": 6599,
+      "category_id": 3
+    },
+    {
+      "id": 81,
+      "image_id": 6606,
+      "category_id": 3
+    },
+    {
+      "id": 82,
+      "image_id": 6621,
+      "category_id": 3
+    },
+    {
+      "id": 83,
+      "image_id": 6629,
+      "category_id": 2
+    },
+    {
+      "id": 84,
+      "image_id": 6630,
+      "category_id": 2
+    },
+    {
+      "id": 85,
+      "image_id": 6634,
+      "category_id": 2
+    },
+    {
+      "id": 86,
+      "image_id": 6644,
+      "category_id": 3
+    },
+    {
+      "id": 87,
+      "image_id": 6645,
+      "category_id": 2
+    },
+    {
+      "id": 88,
+      "image_id": 6654,
+      "category_id": 3
+    },
+    {
+      "id": 89,
+      "image_id": 6656,
+      "category_id": 3
+    },
+    {
+      "id": 90,
+      "image_id": 6661,
+      "category_id": 2
+    },
+    {
+      "id": 91,
+      "image_id": 6663,
+      "category_id": 2
+    },
+    {
+      "id": 92,
+      "image_id": 6664,
+      "category_id": 2
+    },
+    {
+      "id": 93,
+      "image_id": 6671,
+      "category_id": 2
+    },
+    {
+      "id": 94,
+      "image_id": 6681,
+      "category_id": 3
+    },
+    {
+      "id": 95,
+      "image_id": 6683,
+      "category_id": 2
+    },
+    {
+      "id": 96,
+      "image_id": 6689,
+      "category_id": 2
+    },
+    {
+      "id": 97,
+      "image_id": 6690,
+      "category_id": 3
+    },
+    {
+      "id": 98,
+      "image_id": 6704,
+      "category_id": 2
+    },
+    {
+      "id": 99,
+      "image_id": 6705,
+      "category_id": 3
+    },
+    {
+      "id": 100,
+      "image_id": 6725,
+      "category_id": 1
+    },
+    {
+      "id": 101,
+      "image_id": 6740,
+      "category_id": 2
+    },
+    {
+      "id": 102,
+      "image_id": 6744,
+      "category_id": 1
+    },
+    {
+      "id": 103,
+      "image_id": 6775,
+      "category_id": 3
+    },
+    {
+      "id": 104,
+      "image_id": 6782,
+      "category_id": 1
+    },
+    {
+      "id": 105,
+      "image_id": 6793,
+      "category_id": 3
+    },
+    {
+      "id": 106,
+      "image_id": 6810,
+      "category_id": 2
+    },
+    {
+      "id": 107,
+      "image_id": 6816,
+      "category_id": 3
+    },
+    {
+      "id": 108,
+      "image_id": 6829,
+      "category_id": 2
+    },
+    {
+      "id": 109,
+      "image_id": 6832,
+      "category_id": 3
+    },
+    {
+      "id": 110,
+      "image_id": 6864,
+      "category_id": 1
+    },
+    {
+      "id": 111,
+      "image_id": 6873,
+      "category_id": 3
+    },
+    {
+      "id": 112,
+      "image_id": 6911,
+      "category_id": 2
+    },
+    {
+      "id": 113,
+      "image_id": 6927,
+      "category_id": 3
+    },
+    {
+      "id": 114,
+      "image_id": 6955,
+      "category_id": 2
+    },
+    {
+      "id": 115,
+      "image_id": 6961,
+      "category_id": 2
+    },
+    {
+      "id": 116,
+      "image_id": 6968,
+      "category_id": 3
+    },
+    {
+      "id": 117,
+      "image_id": 6980,
+      "category_id": 3
+    },
+    {
+      "id": 118,
+      "image_id": 6986,
+      "category_id": 3
+    },
+    {
+      "id": 119,
+      "image_id": 7000,
+      "category_id": 2
+    },
+    {
+      "id": 120,
+      "image_id": 7022,
+      "category_id": 3
+    },
+    {
+      "id": 121,
+      "image_id": 7023,
+      "category_id": 2
+    },
+    {
+      "id": 122,
+      "image_id": 7027,
+      "category_id": 2
+    },
+    {
+      "id": 123,
+      "image_id": 7042,
+      "category_id": 1
+    },
+    {
+      "id": 124,
+      "image_id": 7048,
+      "category_id": 3
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "smoke",
+      "supercategory": "wildfire"
+    },
+    {
+      "id": 2,
+      "name": "burn_area",
+      "supercategory": "wildfire"
+    },
+    {
+      "id": 3,
+      "name": "smoke_and_burn_area",
+      "supercategory": "wildfire"
+    }
+  ]
+}

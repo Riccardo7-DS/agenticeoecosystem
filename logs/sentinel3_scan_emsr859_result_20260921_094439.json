@@ -1,0 +1,86 @@
+{
+  "case": "EMSR859_1",
+  "aoi_bbox": [
+    -73.20091,
+    -37.77734,
+    -72.07121,
+    -36.87902
+  ],
+  "aoi_center_lat": -37.32818,
+  "aoi_center_lon": -72.63606,
+  "event_date_utc": "2026-01-22",
+  "window_start_date": "2026-01-20",
+  "window_end_date": "2026-01-24",
+  "daily_window_start_hour": 12,
+  "daily_window_hours": 4,
+  "output_width": 512,
+  "output_height": 512,
+  "olci": [
+    {
+      "start_utc": "2026-01-20T12:00:00Z",
+      "end_utc": "2026-01-20T16:00:00Z",
+      "save_path": "output/emsr859_s3_scan/olci/20260120T1200Z_20260120T1600Z.jpg",
+      "ok": true,
+      "saved_path": "/shared/home/apelin/AgenticEO/agenticeoecosystem/output/emsr859_s3_scan/olci/20260120T1200Z_20260120T1600Z.jpg",
+      "collection": "sentinel-3-olci"
+    },
+    {
+      "start_utc": "2026-01-21T12:00:00Z",
+      "end_utc": "2026-01-21T16:00:00Z",
+      "save_path": "output/emsr859_s3_scan/olci/20260121T1200Z_20260121T1600Z.jpg",
+      "ok": true,
+      "saved_path": "/shared/home/apelin/AgenticEO/agenticeoecosystem/output/emsr859_s3_scan/olci/20260121T1200Z_20260121T1600Z.jpg",
+      "collection": "sentinel-3-olci"
+    },
+    {
+      "start_utc": "2026-01-22T12:00:00Z",
+      "end_utc": "2026-01-22T16:00:00Z",
+      "save_path": "output/emsr859_s3_scan/olci/20260122T1200Z_20260122T1600Z.jpg",
+      "ok": true,
+      "saved_path": "/shared/home/apelin/AgenticEO/agenticeoecosystem/output/emsr859_s3_scan/olci/20260122T1200Z_20260122T1600Z.jpg",
+      "collection": "sentinel-3-olci"
+    },
+    {
+      "start_utc": "2026-01-23T12:00:00Z",
+      "end_utc": "2026-01-23T16:00:00Z",
+      "save_path": "output/emsr859_s3_scan/olci/20260123T1200Z_20260123T1600Z.jpg",
+      "ok": true,
+      "saved_path": "/shared/home/apelin/AgenticEO/agenticeoecosystem/output/emsr859_s3_scan/olci/20260123T1200Z_20260123T1600Z.jpg",
+      "collection": "sentinel-3-olci"
+    }
+  ],
+  "slstr": [
+    {
+      "start_utc": "2026-01-20T12:00:00Z",
+      "end_utc": "2026-01-20T16:00:00Z",
+      "save_path": "output/emsr859_s3_scan/slstr/20260120T1200Z_20260120T1600Z.jpg",
+      "ok": true,
+      "saved_path": "/shared/home/apelin/AgenticEO/agenticeoecosystem/output/emsr859_s3_scan/slstr/20260120T1200Z_20260120T1600Z.jpg",
+      "collection": "sentinel-3-slstr"
+    },
+    {
+      "start_utc": "2026-01-21T12:00:00Z",
+      "end_utc": "2026-01-21T16:00:00Z",
+      "save_path": "output/emsr859_s3_scan/slstr/20260121T1200Z_20260121T1600Z.jpg",
+      "ok": true,
+      "saved_path": "/shared/home/apelin/AgenticEO/agenticeoecosystem/output/emsr859_s3_scan/slstr/20260121T1200Z_20260121T1600Z.jpg",
+      "collection": "sentinel-3-slstr"
+    },
+    {
+      "start_utc": "2026-01-22T12:00:00Z",
+      "end_utc": "2026-01-22T16:00:00Z",
+      "save_path": "output/emsr859_s3_scan/slstr/20260122T1200Z_20260122T1600Z.jpg",
+      "ok": true,
+      "saved_path": "/shared/home/apelin/AgenticEO/agenticeoecosystem/output/emsr859_s3_scan/slstr/20260122T1200Z_20260122T1600Z.jpg",
+      "collection": "sentinel-3-slstr"
+    },
+    {
+      "start_utc": "2026-01-23T12:00:00Z",
+      "end_utc": "2026-01-23T16:00:00Z",
+      "save_path": "output/emsr859_s3_scan/slstr/20260123T1200Z_20260123T1600Z.jpg",
+      "ok": true,
+      "saved_path": "/shared/home/apelin/AgenticEO/agenticeoecosystem/output/emsr859_s3_scan/slstr/20260123T1200Z_20260123T1600Z.jpg",
+      "collection": "sentinel-3-slstr"
+    }
+  ]
+}

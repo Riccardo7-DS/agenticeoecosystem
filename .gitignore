@@ -9,6 +9,9 @@ data/ImpactMesh-Fire/
 script.sh
 output/
 data/visual_tasks/images/
+data/fires_leo_data/
+experiments/
+
 
 **/__pycache__/
 */pycache__/
@@ -44,6 +47,9 @@ test_eve_retrieval_mcp.py
 test_eve.py
 test_eve_auth.py    
 
+# Dataset
+s3_firepatch/
+
 # logs/
 *.sif
 container.def
@@ -61,5 +67,5 @@ scripts/vlm.sh
 
 
 data/visual_tasks/context/knowledge.tex
-data/visual_tasks/labels/FireImages-Jul-Aug.json
+# data/visual_tasks/labels/FireImages-Jul-Aug.json
 src/agenticeoecosystem/evaluation/confidence_evaluation.py

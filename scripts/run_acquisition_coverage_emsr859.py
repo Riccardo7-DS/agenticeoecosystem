@@ -7,9 +7,12 @@ pipeline that run_visual_decision_wildfire.py exercises.
 Uses a REAL anchor instead of a synthetic one: the AOI of wildfire event
 EMSR859_1 (Copernicus EMS activation covered by the ImpactMesh-Fire dataset,
 data/ImpactMesh-Fire/data/S2L2A/EMSR859_1_*), south-central Chile. AOI
-centroid/bbox were derived from that dataset's own S2L2A tile metadata
-(.zattrs: center_lat/center_lon, plus the UTM-32718 x/y extent across all 30
-tiles belonging to EMSR859_1) — not looked up externally.
+centroid is the mean of ImpactMesh's own per-tile `center_lat`/`center_lon`
+.zattrs across all 30 tiles belonging to EMSR859_1 (not re-derived from the
+UTM-32718 x/y filename offsets) — not looked up externally. Same convention
+as AOI_CENTER_LAT/AOI_CENTER_LON in
+scripts/run_sentinel3_fetch_emsr859.py, the sibling CDSE-sub-agent test for
+this same event.
 
 Restricts sub-agent loading to tle only (AGENTICEO_SUBAGENTS=tle) before
 importing the orchestrator, so no VLM/image step is involved at all: this
@@ -45,13 +48,11 @@ from agenticeoecosystem.utils.logging import setup_logging
 logger = logging.getLogger(__name__)
 
 # --- EMSR859_1 AOI, derived from the dataset's own tile metadata ----------
-# Centroid of the T18HYD tile nearest the middle of the 30-tile AOI extent
-# (data/ImpactMesh-Fire/data/S2L2A/EMSR859_1_18HYD_x709105_y5867715_S2L2A.zarr.zip's
-# .zattrs: center_lat/center_lon). Full AOI bbox (all 30 tiles, UTM 32718
-# easting 701425-714225 / northing 5857475-5877955) spans roughly
-# lat -37.41..-37.22, lon -72.73..-72.59 (~21 km x 21 km).
-AOI_LAT = -37.3249
-AOI_LON = -72.6256
+# Mean of `center_lat`/`center_lon` across all 30 EMSR859_1 tiles' own
+# .zattrs (as recorded by ImpactMesh itself). Individual tile centers range
+# lat -37.42..-37.23, lon -72.71..-72.57 (~21 km x 21 km span).
+AOI_LAT = -37.32818
+AOI_LON = -72.63606
 
 WINDOW_START_UTC = "2026-01-17T00:00:00Z"
 WINDOW_HOURS = 48.0  # covers 17 Jan and 18 Jan fully

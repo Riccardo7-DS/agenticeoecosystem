@@ -111,3 +111,13 @@ class OllamaQuery():
             yield range(i, min(i + size, n))
             i += size
 
+
+
+def slstr_fire_channel(when, lon: float, lat: float) -> str:
+    """Which Sentinel-3 SLSTR 3.7 um channel to use for an acquisition at
+    `when` (UTC datetime) over lon/lat (degrees): 'f1' while the sun is up
+    (S7 saturates near 312 K on sun-heated land, the low-gain F1 fire channel
+    does not), 's7' at night (no saturation problem, and S7 is the more
+    sensitive of the two)."""
+    from pyorbital.astronomy import sun_zenith_angle
+    return "f1" if sun_zenith_angle(when.replace(tzinfo=None), lon, lat) < 90 else "s7"

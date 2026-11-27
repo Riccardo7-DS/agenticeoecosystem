@@ -80,6 +80,15 @@ def _check_output_limits(bbox: list[float], width: int, height: int) -> None:
             f"{width}x{height} px. Increase width/height or shrink the bbox."
         )
 
+def _normalize_time_bound(value: str, *, end_of_day: bool) -> str:
+    """A bare "YYYY-MM-DD" date is padded to the start/end of that day, as
+    this always did. A full ISO 8601 datetime (already containing "T") is
+    passed through untouched, so callers that need sub-day precision (e.g.
+    scanning a revisit window in fixed-width hourly slices) aren't forced
+    into whole-day granularity."""
+    return value if "T" in value else value + ("T23:59:59Z" if end_of_day else "T00:00:00Z")
+
+
 def _get_token() -> str:
 
     client_id =  os.environ.get("CDSE_CLIENT_ID", "")
@@ -127,8 +136,8 @@ def _fetch(
     mime_type = "image/tiff" if output_format == "tiff" else "image/jpeg"
     data_filter: dict = {
         "timeRange": {
-            "from": start_date + "T00:00:00Z",
-            "to":   end_date   + "T23:59:59Z",
+            "from": _normalize_time_bound(start_date, end_of_day=False),
+            "to":   _normalize_time_bound(end_date, end_of_day=True),
         }
     }
     if data_filter_extra:

@@ -5,7 +5,7 @@ from pyproj import Transformer
 from dotenv import load_dotenv; load_dotenv(".env")
 from agenticeoecosystem.servers.cdse_geocode.helper import _get_token, _PROCESS_URL
 
-OUT = Path("output/emsr527_6_timeline"); OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path("output/old_results"); OUT.mkdir(parents=True, exist_ok=True)
 REGION = [22.4, 38.3, 24.1, 39.4]  # regional bbox (W,S,E,N) shared by S3 and MSG panels
 
 def mosaic(mod, var):

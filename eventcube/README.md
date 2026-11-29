@@ -15,6 +15,9 @@ uv run python -m eventcube EMSR527_6 --start 2021-08-03T00:00 --end 2021-08-20T0
 
 Re-running skips files already written, so an interrupted run resumes.
 
+Requires ImpactMesh-Fire in `data/ImpactMesh-Fire/data/`; it is not in git. See *Data: ImpactMesh-Fire* in the
+main README for the download steps.
+
 ## What it does
 
 1. **ImpactMesh**: finds the sub-event's tiles in `data/ImpactMesh-Fire/data/`, takes the UTM zone, the AOI (union

@@ -4,6 +4,7 @@ data/eodashboard-catalog/
 models/
 # data/
 data/ImpactMesh-Fire/
+hfdata/
 
 .env
 script.sh

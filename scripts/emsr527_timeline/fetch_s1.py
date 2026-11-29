@@ -8,7 +8,7 @@ from pathlib import Path
 from dotenv import load_dotenv; load_dotenv(".env")
 from agenticeoecosystem.servers.cdse_geocode.helper import _get_token, _PROCESS_URL
 
-OUT = Path("output/emsr527_6_timeline")
+OUT = Path("output/old_results")
 DST = OUT / "modality_analysis" / "s1"; DST.mkdir(parents=True, exist_ok=True)
 AOI = json.load(open(OUT / "meta.json"))["aoi"]            # [W, S, E, N] in degrees
 WIDTH_PX, HEIGHT_PX = 1320, 1570                           # AOI ~13 x 16 km -> ~10 m pixels, same as the S2 crop

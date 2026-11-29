@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import eumdac
 from dotenv import load_dotenv; load_dotenv(".env")
 
-OUT = Path("output/emsr527_6_timeline/msg"); OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path("output/old_results/msg"); OUT.mkdir(parents=True, exist_ok=True)
 W = [(datetime(2021,8,16,5,20,31), datetime(2021,8,16,9,20,31)),
      (datetime(2021,8,18,0,31,45), datetime(2021,8,18,4,31,45))]
 tok = eumdac.AccessToken((os.environ["EUMETSAT_CONSUMER_KEY"], os.environ["EUMETSAT_CONSUMER_SECRET"]))

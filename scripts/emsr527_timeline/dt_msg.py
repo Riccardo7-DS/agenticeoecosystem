@@ -7,7 +7,7 @@ import eumdac
 from eumdac.tailor_models import Chain
 from dotenv import load_dotenv; load_dotenv(".env")
 
-OUT = Path("output/emsr527_6_timeline/msg_tailored"); OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path("output/old_results/msg_tailored"); OUT.mkdir(parents=True, exist_ok=True)
 W, S, E, N = 22.4, 38.3, 24.1, 39.4                       # REGION (deg), same as the earlier panels
 D0, D1 = (map(int, next(a for a in sys.argv if a.startswith("--days=")).split("=")[1].split("-")) if any(a.startswith("--days=") for a in sys.argv) else (10, 15))
 SLOTS = [datetime(2021, 8, d, h) for d in range(D0, D1 + 1) for h in (6, 18)]  # 12-hourly, UTC; --days=4-10 for Aug 4-10

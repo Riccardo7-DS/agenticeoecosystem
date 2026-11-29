@@ -3,7 +3,7 @@ modality (S2, S3 OLCI, S3 SLSTR, MSG IR3.9 / fire RGB / natural colour / HRV, S1
 memory between requests, then compare the modalities. Sentinel-1 is the exception in what is shown, not in what is
 asked: radar cannot see flames or smoke, so the VLM gets the previous same-orbit pass, the current pass and their
 change map, and judges the difference.
-Writes into output/emsr527_6_timeline/modality_analysis/: modality_grid.png (8-row grid), panels/, results.jsonl,
+Writes into output/old_results/modality_analysis/: modality_grid.png (8-row grid), panels/, results.jsonl,
 summary.csv, modality_analysis.png.
 Usage, from agenticeoecosystem/ after the fetches (fetch_s2s3.py, fetch_s2s3_aug11_18.py, fetch_s1.py and
 dt_msg.py with and without --vis06 / --hrv for --days=4-18):

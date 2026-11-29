@@ -28,7 +28,7 @@ from matplotlib.transforms import ScaledTranslation
 
 from agenticeoecosystem.definitions import ROOT_DIR
 
-TIMELINE_DIR = Path(ROOT_DIR) / "output" / "emsr527_6_timeline" / "aug04-10"
+TIMELINE_DIR = Path(ROOT_DIR) / "output" / "old_results" / "aug04-10"
 
 # composite -> (sensor class, marker, colour, legend label, marker size in pt)
 COMPOSITES = {

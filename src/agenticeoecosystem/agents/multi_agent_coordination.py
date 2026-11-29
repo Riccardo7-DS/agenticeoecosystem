@@ -902,7 +902,7 @@ from agenticeoecosystem.utils import slstr_fire_channel
 
 # --- Sequential fire-confidence assessment over the aug04-10 timeline grid ---
 
-TIMELINE_DIR = Path(ROOT_DIR) / "output" / "emsr527_6_timeline" / "aug04-10"
+TIMELINE_DIR = Path(ROOT_DIR) / "output" / "old_results" / "aug04-10"
 GRID_PATH = TIMELINE_DIR / "aug04-10_grid.png"
 PANELS_DIR = TIMELINE_DIR / "panels"
 CONFIDENCE_LOG_PATH = TIMELINE_DIR / "fire_confidence_log.jsonl"

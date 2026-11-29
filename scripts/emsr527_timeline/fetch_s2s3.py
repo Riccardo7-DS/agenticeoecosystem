@@ -8,7 +8,7 @@ from dotenv import load_dotenv; load_dotenv(".env")
 from agenticeoecosystem.servers.cdse_geocode.helper import _get_token, _PROCESS_URL
 from agenticeoecosystem.utils import slstr_fire_channel
 
-OUT = Path("output/emsr527_6_timeline"); DST = OUT / "aug04-10"; DST.mkdir(exist_ok=True)
+OUT = Path("output/old_results"); DST = OUT / "aug04-10"; DST.mkdir(exist_ok=True)
 META = json.load(open(OUT / "meta.json"))
 LON, LAT = (META["region"][0] + META["region"][2]) / 2, (META["region"][1] + META["region"][3]) / 2   # REGION centre (deg)
 ES = {"sentinel-2-l2a": 'function setup(){return{input:["B04","B03","B02"],output:{bands:3,sampleType:"FLOAT32"}}}\n'

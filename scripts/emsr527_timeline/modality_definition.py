@@ -1,6 +1,6 @@
 """EMSR527_6 - dataset modality definition figure: one image of each modality of modality_analysis.py (the pass
 nearest REFERENCE_TIME), without the cyan AOI outline, laid out in a square and labelled with satellite and instrument.
-Writes output/emsr527_6_timeline/modality_analysis/modality_definition.png.
+Writes output/old_results/modality_analysis/modality_definition.png.
 Usage, from agenticeoecosystem/ after the fetches listed in modality_analysis.py:
     modality_definition.py"""
 import sys

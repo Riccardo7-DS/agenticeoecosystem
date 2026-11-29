@@ -8,7 +8,7 @@ import numpy as np, rasterio
 from matplotlib import cm
 from PIL import Image, ImageDraw, ImageFont
 
-OUT = Path("output/emsr527_6_timeline")
+OUT = Path("output/old_results")
 META = json.load(open(OUT / "meta.json"))
 REGION, AOI = META["region"], META["aoi"]          # [W, S, E, N] in degrees
 TILE, LABEL_H = 256, 34                            # tile edge and caption band height (px)

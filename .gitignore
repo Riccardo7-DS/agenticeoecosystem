@@ -174,3 +174,6 @@ src/agenticeoecosystem/evaluation/confidence_evaluation.py
 # Operational-robustness perturbation runs (perturb.py --output-dir) stay local.
 /perturb*/
 *.rclonelink
+
+# ESA SEF Policy Agent launcher logs (app/run_sef_policy_agent.sh).
+logs/sef_policy_agent_*.log

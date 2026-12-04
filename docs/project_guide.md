@@ -341,6 +341,18 @@ screen -dmS moocs-http bash -c 'source .venv/bin/activate && python src/agentice
 
 Connector URL: `https://phi-gateway.tce.ples.dedyn.io/neohpc-phi-gpu-01/14000/mcp`, same gateway Basic Auth credential as EOSS GraphRAG above.
 
+### ESA SEF Policy Agent (EVE)
+
+Question answering over the policy corpus of the ESA Stakeholder Engagement Facility (SEF) (169 EU, international and national policies, 157 full texts), answered by **EVE**. The retrieval code is not copied here: it is the `policy-rag` package of the SEF repository, and [`agents/policy_rag_agent.py`](../src/agenticeoecosystem/agents/policy_rag_agent.py) binds its `PolicyQAAgent` to the EVE endpoint in `.env` (`EVE_ENDPOINT`, `EVE_USERNAME`, `EVE_PASSWORD`).
+
+* `policy-rag` is not a declared dependency (a path dependency would break `uv sync` for anyone without the SEF repository). With the SEF repo checked out next to this one and its index built (`cd ../sef/services/policy_rag && uv run policy-rag ingest`), install it into this environment with `uv pip install -e ../sef/services/policy_rag`; a plain `uv sync` removes it again (use `uv sync --inexact`, or re-run the install). Without it the tab says what is missing and the rest of the app works. `SEF_DATA_DIR` points to the SEF data elsewhere if needed.
+* `POLICY_RAG_MODEL` / `POLICY_RAG_PROVIDER` override the model (default `MAIN_MODEL_NAME` on provider `eve`).
+* Gradio: the **ESA SEF Policy Agent** tab in `app/gr_app.py` streams EVE's answer with numbered citations, the retrieved passages and links to the source PDFs, with jurisdiction / policy-type filters. `python app/gr_app.py --policy-only` serves only this tab, without the EO supervisor and its MCP servers.
+* Serving for colleagues: `app/run_sef_policy_agent.sh setup|start|stop|status|logs` builds a slim venv on local disk (fast start, CPU torch, pinned to `uv.lock`) and runs the policy-only app in a screen session behind the phi-gateway.
+* CLI check: `python -m agenticeoecosystem.agents.policy_rag_agent "Which policies require flood hazard maps?"`
+* The index is a local Qdrant store (one process at a time): stop the SEF `policy-rag serve` MCP server while the app runs.
+* It is not registered as a supervisor tool, so the benchmark toolset is unchanged.
+
 ### ArXiv
 
 Provides access to scientific papers via the [arxiv-mcp-server](https://github.com/blazickjp/arxiv-mcp-server). No API key required. The server runs in an isolated uv tool environment.

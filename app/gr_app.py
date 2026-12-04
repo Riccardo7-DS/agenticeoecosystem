@@ -7,8 +7,11 @@ Streaming: async generator yields (chatbot, steps_markdown, cleared_input,
            multiple queries within a session.
 """
 
+import argparse
 import logging
+import os
 import re
+from types import ModuleType
 import base64 as _base64
 import tempfile
 from pathlib import Path
@@ -19,10 +22,10 @@ from dotenv import load_dotenv
 from PIL import Image
 
 from agenticeoecosystem.definitions import ROOT_DIR
-from agenticeoecosystem.client.client import (
-    _step_log, reset_step_log, supervisor_agent,
-    _EO_STAC_TOOL_NAMES, _ARXIV_TOOL_NAMES, _GIS_TOOL_NAMES,
-)
+from policy_rag_tab import POLICY_CSS, allowed_paths, build_policy_rag_tab  # app/policy_rag_tab.py
+# The EO supervisor (agenticeoecosystem.client.client) starts every MCP server at
+# import time, so it is imported lazily: `--policy-only` never loads it, and
+# MCP_SERVERS=name1,name2 limits which servers it starts.
 
 # ---------------------------------------------------------------------------
 # Setup
@@ -48,15 +51,28 @@ _AGENT_LABELS: dict[str, str] = {
     "get_gis_analysis":       "GIS Analysis",
 }
 
-# Maps each MCP-level tool name → its server label.
-_MCP_SERVER: dict[str, str] = {
-    **{name: "EOdashboard" for name in _EO_STAC_TOOL_NAMES},
-    **{name: "ArXiv"       for name in _ARXIV_TOOL_NAMES},
-    **{name: "GIS"         for name in _GIS_TOOL_NAMES},
-    "download_gee_product": "GEE",
-    "retrieve":                 "EVE Retrieval",
-    "hybrid_rag_retrieve":      "HybridRAG",
-}
+# Maps each MCP-level tool name → its server label (filled by _agent_client()).
+_MCP_SERVER: dict[str, str] = {}
+_CLIENT: ModuleType | None = None
+_POLICY_ONLY = False  # set by --policy-only: the EO supervisor is never loaded
+
+
+def _agent_client() -> ModuleType:
+    """Import the EO supervisor module once (starts the configured MCP servers)."""
+    global _CLIENT
+    if _CLIENT is None:
+        from agenticeoecosystem.client import client
+
+        _MCP_SERVER.update({
+            **{name: "EOdashboard" for name in client._EO_STAC_TOOL_NAMES},
+            **{name: "ArXiv"       for name in client._ARXIV_TOOL_NAMES},
+            **{name: "GIS"         for name in client._GIS_TOOL_NAMES},
+            "download_gee_product": "GEE",
+            "retrieve":                 "EVE Retrieval",
+            "hybrid_rag_retrieve":      "HybridRAG",
+        })
+        _CLIENT = client
+    return _CLIENT
 
 # ---------------------------------------------------------------------------
 # Image utilities
@@ -123,7 +139,15 @@ async def respond(message: str, chat_history: list[dict], steps_history: str):
         yield chat_history, _render_steps(steps_history), "", steps_history
         return
 
-    reset_step_log()
+    if _POLICY_ONLY:
+        chat_history = chat_history + [
+            {"role": "user", "content": message},
+            {"role": "assistant", "content": "The EO Agent is disabled in --policy-only mode."},
+        ]
+        yield chat_history, _render_steps(steps_history), "", steps_history
+        return
+    client = _agent_client()
+    client.reset_step_log()
     step_cursor = 0
 
     query_num = steps_history.count("---") + 1
@@ -148,7 +172,7 @@ async def respond(message: str, chat_history: list[dict], steps_history: str):
     chat_history = chat_history + [{"role": "assistant", "content": ""}]
 
     try:
-        async for chunk in supervisor_agent.astream(
+        async for chunk in client.supervisor_agent.astream(
             {"messages": messages_for_agent},
             config={"recursion_limit": 50},
         ):
@@ -168,8 +192,8 @@ async def respond(message: str, chat_history: list[dict], steps_history: str):
 
                     # Sub-agent returned; drain new _step_log entries.
                     elif msg.type == "tool":
-                        new_entries = _step_log[step_cursor:]
-                        step_cursor = len(_step_log)
+                        new_entries = client._step_log[step_cursor:]
+                        step_cursor = len(client._step_log)
                         for entry in new_entries:
                             fn     = entry.get("function_name", "?")
                             args   = entry.get("arguments", {})
@@ -276,10 +300,34 @@ _CSS = """
 }
 #msg-input textarea { border: 1px solid #cbd5e1 !important; border-radius: 8px !important; }
 #clear-btn { min-width: 70px; }
-"""
+
+/* Landing page */
+#landing-title { text-align: center; margin-top: 24px; }
+#landing-cards { max-width: 980px; margin: 12px auto 0; gap: 24px; }
+.landing-card {
+    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 16px;
+    padding: 20px; gap: 12px;
+}
+.landing-btn {
+    background: #e0f2fe !important; color: #075985 !important;
+    border: 1px solid #7dd3fc !important; border-radius: 12px !important;
+    font-size: 1.25rem !important; font-weight: 600 !important;
+    min-height: 96px; box-shadow: 0 1px 2px rgba(14, 116, 144, 0.08);
+    transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.landing-btn:hover {
+    background: #bae6fd !important;
+    box-shadow: 0 4px 14px rgba(14, 116, 144, 0.18); transform: translateY(-1px);
+}
+.landing-desc { color: #334155; font-size: 0.95rem; text-align: center; }
+.dark .landing-card { background: #0c1a2b; border-color: #0c4a6e; }
+.dark .landing-btn { background: #0c4a6e !important; color: #e0f2fe !important; border-color: #0369a1 !important; }
+.dark .landing-btn:hover { background: #075985 !important; }
+.dark .landing-desc { color: #cbd5e1; }
+""" + POLICY_CSS
 
 
-def build_app() -> gr.Blocks:
+def build_app(policy_only: bool = False) -> gr.Blocks:
     with gr.Blocks(title="EO Agent", fill_height=True) as demo:
 
         # ── Header ──────────────────────────────────────────────────────────
@@ -289,61 +337,95 @@ def build_app() -> gr.Blocks:
             with gr.Column(scale=9):
                 gr.Markdown(
                     "## 🌍 Earth Observation Agent\n"
-                    "Ask about satellite data, EO narratives, scientific papers, "
-                    "GIS analysis, and ESA knowledge."
+                    "Satellite data, EO narratives, scientific papers, GIS analysis, "
+                    "ESA knowledge and EO-relevant policies."
                 )
 
-        # Persistent cumulative step trace.
-        steps_history = gr.State("")
+        with gr.Tabs(selected="home", elem_id="main-tabs") as tabs:
+            # ── Landing page ────────────────────────────────────────────────
+            with gr.Tab("Home", id="home"):
+                gr.Markdown("### What would you like to do?", elem_id="landing-title")
+                with gr.Row(elem_id="landing-cards", equal_height=True):
+                    with gr.Column(elem_classes=["landing-card"], visible=not policy_only):
+                        open_agent = gr.Button(
+                            "🛰️  EO Agent", elem_classes=["landing-btn"], size="lg"
+                        )
+                        gr.Markdown(
+                            "Find and download satellite imagery, explore EO Dashboard "
+                            "narratives and STAC data, search arXiv papers and run GIS analyses.",
+                            elem_classes=["landing-desc"],
+                        )
+                    with gr.Column(elem_classes=["landing-card"]):
+                        open_policy = gr.Button(
+                            "📜  ESA SEF Policy Agent", elem_classes=["landing-btn"], size="lg"
+                        )
+                        gr.Markdown(
+                            "Policy analysis for the ESA Stakeholder Engagement Facility (SEF): "
+                            "ask EVE about 169 EU, international and national policies, filter "
+                            "by theme, type, application area or date, and get answers that cite "
+                            "the source PDF pages.",
+                            elem_classes=["landing-desc"],
+                        )
 
-        # ── Main area ───────────────────────────────────────────────────────
-        with gr.Row(equal_height=True):
-            with gr.Column(scale=3):
-                chatbot = gr.Chatbot(
-                    value=[],
-                    elem_id="chatbot",
-                    show_label=False,
-                    height="calc(100vh - 300px)",
-                    placeholder=(
-                        "**EO Agent ready.**  \n"
-                        "Example: *Find a narrative about drought, get its "
-                        "collection codes, and retrieve 3 data items.*"
-                    ),
+            with gr.Tab("EO Agent", id="agent", visible=not policy_only):
+                # Persistent cumulative step trace.
+                steps_history = gr.State("")
+
+                # ── Main area ───────────────────────────────────────────────────────
+                with gr.Row(equal_height=True):
+                    with gr.Column(scale=3):
+                        chatbot = gr.Chatbot(
+                            value=[],
+                            elem_id="chatbot",
+                            show_label=False,
+                            height="calc(100vh - 300px)",
+                            placeholder=(
+                                "**EO Agent ready.**  \n"
+                                "Example: *Find a narrative about drought, get its "
+                                "collection codes, and retrieve 3 data items.*"
+                            ),
+                        )
+                    with gr.Column(scale=1, min_width=280):
+                        gr.Markdown("#### Agent Steps")
+                        steps_box = gr.Markdown(
+                            value="_No tool calls yet._",
+                            elem_id="steps-panel",
+                        )
+
+                # ── Input row ───────────────────────────────────────────────────────
+                with gr.Row(elem_id="msg-row"):
+                    with gr.Column(scale=9):
+                        msg_input = gr.Textbox(
+                            placeholder="Ask a question about Earth Observation...",
+                            show_label=False,
+                            lines=1,
+                            max_lines=5,
+                            elem_id="msg-input",
+                            autofocus=True,
+                            submit_btn=True,
+                        )
+                    with gr.Column(scale=1, min_width=80):
+                        clear_btn = gr.Button("Clear", elem_id="clear-btn", size="sm")
+
+                # ── Event wiring ────────────────────────────────────────────────────
+                msg_input.submit(
+                    fn=respond,
+                    inputs=[msg_input, chatbot, steps_history],
+                    outputs=[chatbot, steps_box, msg_input, steps_history],
                 )
-            with gr.Column(scale=1, min_width=280):
-                gr.Markdown("#### Agent Steps")
-                steps_box = gr.Markdown(
-                    value="_No tool calls yet._",
-                    elem_id="steps-panel",
+                clear_btn.click(
+                    fn=clear_conversation,
+                    inputs=None,
+                    outputs=[chatbot, steps_box, msg_input, steps_history],
+                    queue=False,
                 )
 
-        # ── Input row ───────────────────────────────────────────────────────
-        with gr.Row(elem_id="msg-row"):
-            with gr.Column(scale=9):
-                msg_input = gr.Textbox(
-                    placeholder="Ask a question about Earth Observation...",
-                    show_label=False,
-                    lines=1,
-                    max_lines=5,
-                    elem_id="msg-input",
-                    autofocus=True,
-                    submit_btn=True,
-                )
-            with gr.Column(scale=1, min_width=80):
-                clear_btn = gr.Button("Clear", elem_id="clear-btn", size="sm")
 
-        # ── Event wiring ────────────────────────────────────────────────────
-        msg_input.submit(
-            fn=respond,
-            inputs=[msg_input, chatbot, steps_history],
-            outputs=[chatbot, steps_box, msg_input, steps_history],
-        )
-        clear_btn.click(
-            fn=clear_conversation,
-            inputs=None,
-            outputs=[chatbot, steps_box, msg_input, steps_history],
-            queue=False,
-        )
+            with gr.Tab("ESA SEF Policy Agent", id="policy"):
+                build_policy_rag_tab(demo)
+
+        open_agent.click(lambda: gr.Tabs(selected="agent"), outputs=tabs, queue=False)
+        open_policy.click(lambda: gr.Tabs(selected="policy"), outputs=tabs, queue=False)
 
     return demo
 
@@ -356,11 +438,29 @@ if __name__ == "__main__":
     from agenticeoecosystem.utils.logging import setup_logging
     setup_logging()
 
-    demo = build_app()
+    parser = argparse.ArgumentParser(description="Gradio frontend for AgenticEOEcosystem")
+    parser.add_argument("--port", type=int, default=7860)
+    parser.add_argument(
+        "--root-path", default=os.getenv("GRADIO_ROOT_PATH"),
+        help="Public path prefix when served behind a proxy, e.g. /neohpc-phi-gpu-05/7860 "
+             "for the phi-gateway (default: $GRADIO_ROOT_PATH, else none).",
+    )
+    parser.add_argument(
+        "--policy-only", action="store_true",
+        help="Serve only the ESA SEF Policy Agent tab; skip the EO supervisor and its MCP servers.",
+    )
+    args = parser.parse_args()
+    _POLICY_ONLY = args.policy_only
+
+    if not args.policy_only:
+        _agent_client()  # start MCP servers up front, as before
+    demo = build_app(policy_only=args.policy_only)
     demo.launch(
         server_name="0.0.0.0",
-        server_port=7860,
+        server_port=args.port,
         share=False,
         theme=_THEME,
         css=_CSS,
+        allowed_paths=allowed_paths(),
+        root_path=args.root_path,
     )

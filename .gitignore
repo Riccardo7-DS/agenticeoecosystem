@@ -170,3 +170,7 @@ scripts/vlm.sh
 data/visual_tasks/context/knowledge.tex
 data/visual_tasks/labels/FireImages-Jul-Aug.json
 src/agenticeoecosystem/evaluation/confidence_evaluation.py
+
+# Operational-robustness perturbation runs (perturb.py --output-dir) stay local.
+/perturb*/
+*.rclonelink

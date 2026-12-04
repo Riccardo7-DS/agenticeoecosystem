@@ -159,5 +159,13 @@ def get_mcp_servers() -> dict:
         }
     ))
 
+    # Optional allow-list, e.g. MCP_SERVERS=moocs,eoss_graphrag (unset = all servers).
+    if selected := os.getenv("MCP_SERVERS", "").strip():
+        wanted = {name.strip() for name in selected.split(",") if name.strip()}
+        unknown = wanted - servers.keys()
+        if unknown:
+            logger.warning("MCP_SERVERS names not available: %s", sorted(unknown))
+        servers = {k: v for k, v in servers.items() if k in wanted}
+
     logger.info("Final MCP servers: %s", list(servers.keys()))
     return servers

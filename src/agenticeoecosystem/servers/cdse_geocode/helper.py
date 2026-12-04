@@ -37,6 +37,7 @@ import math
 import os
 import threading
 import time
+from pathlib import Path
 from typing import Optional
 from oauthlib.oauth2 import BackendApplicationClient
 from requests_oauthlib import OAuth2Session
@@ -58,11 +59,26 @@ _PROCESS_URL = "https://sh.dataspace.copernicus.eu/process/v1"
 # round trip followed by Sentinel Hub's own late 400 response.
 _MAX_OUTPUT_PX = 2500
 _MAX_METERS_PER_PIXEL = 1500.0
+# Coarse-native collections accept coarser output. Verified 2026-11-21:
+# sentinel-5p-l2 at 0.05° (~5.5 km/px) over a 54°x50° bbox returns HTTP 200.
+_MAX_METERS_PER_PIXEL_BY_COLLECTION = {"sentinel-5p-l2": 20_000.0}
 _METERS_PER_DEGREE_LAT = 110_540.0
 _METERS_PER_DEGREE_LON_AT_EQUATOR = 111_320.0
 
+_TOKEN_URL = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
+_TOKEN_REFRESH_MARGIN_S = 60
+_token_cache: dict = {"access_token": None, "expires_at": 0.0}
+_token_lock = threading.Lock()
 
-def _check_output_limits(bbox: list[float], width: int, height: int) -> None:
+_RETRY_STATUS = {429, 500, 502, 503, 504}
+
+
+def _check_output_limits(
+    bbox: list[float],
+    width: int,
+    height: int,
+    max_meters_per_pixel: float = _MAX_METERS_PER_PIXEL,
+) -> None:
     if width > _MAX_OUTPUT_PX or height > _MAX_OUTPUT_PX:
         raise ValueError(
             f"width/height must each be <= {_MAX_OUTPUT_PX} px "
@@ -73,25 +89,37 @@ def _check_output_limits(bbox: list[float], width: int, height: int) -> None:
     lon_span_m = (max_lon - min_lon) * _METERS_PER_DEGREE_LON_AT_EQUATOR * math.cos(mean_lat_rad)
     lat_span_m = (max_lat - min_lat) * _METERS_PER_DEGREE_LAT
     gsd = max(abs(lon_span_m) / width, abs(lat_span_m) / height)
-    if gsd > _MAX_METERS_PER_PIXEL:
+    if gsd > max_meters_per_pixel:
         raise ValueError(
             f"Requested output of ~{gsd:.2f} meters/pixel exceeds the "
-            f"{_MAX_METERS_PER_PIXEL:.2f} m/pixel limit for this bbox at "
+            f"{max_meters_per_pixel:.2f} m/pixel limit for this bbox at "
             f"{width}x{height} px. Increase width/height or shrink the bbox."
         )
 
-def _get_token() -> str:
+def _get_token(force_refresh: bool = False) -> str:
+    """Return a cached CDSE OAuth token, refreshing it shortly before expiry.
 
-    client_id =  os.environ.get("CDSE_CLIENT_ID", "")
-    client_secret =  os.environ.get("CDSE_CLIENT_SECRET", "")
-    client = BackendApplicationClient(client_id=client_id)
-    oauth = OAuth2Session(client=client)
-    token = oauth.fetch_token(
-            token_url='https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token',
+    Thread-safe so bulk downloaders can share one token across workers
+    instead of hitting the identity server on every request.
+    """
+    with _token_lock:
+        now = time.time()
+        if (not force_refresh and _token_cache["access_token"]
+                and now < _token_cache["expires_at"] - _TOKEN_REFRESH_MARGIN_S):
+            return _token_cache["access_token"]
+
+        client_id = os.environ.get("CDSE_CLIENT_ID", "")
+        client_secret = os.environ.get("CDSE_CLIENT_SECRET", "")
+        client = BackendApplicationClient(client_id=client_id)
+        oauth = OAuth2Session(client=client)
+        token = oauth.fetch_token(
+            token_url=_TOKEN_URL,
             client_secret=client_secret,
-            include_client_id=True
-            )
-    return token['access_token']
+            include_client_id=True,
+        )
+        _token_cache["access_token"] = token["access_token"]
+        _token_cache["expires_at"] = now + float(token.get("expires_in", 300))
+        return _token_cache["access_token"]
 
 # ---------------------------------------------------------------------------
 # Shared HTTP fetch helper
@@ -110,9 +138,25 @@ def _fetch(
     processing_options: Optional[dict] = None,
     save_path: Optional[str] = None,
     output_format: str = "jpeg",
+    timeout: float = 90.0,
+    max_retries: int = 0,
+    return_image: bool = True,
+    resolve_save_path: bool = True,
 ) -> dict:
     """
     Low-level POST to the Sentinel Hub Process API.
+
+    Bulk-download options (defaults keep the original single-call behaviour):
+      timeout           – HTTP timeout in seconds.
+      max_retries       – retries on 429/5xx/network errors, exponential backoff
+                          (honours Retry-After on 429).
+      return_image      – False drops the base64 payload from the result so
+                          long loops don't hold every image in memory.
+      resolve_save_path – False writes save_path as given instead of routing it
+                          through the MCP run-output directory.
+
+    The result also carries `processing_units`, read from the
+    x-processingunits-spent response header (None if absent).
 
     output_format: "jpeg" (default, 8-bit display image) or "tiff" — the
     Process API returns a proper GeoTIFF with CRS/geotransform embedded from
@@ -163,7 +207,10 @@ def _fetch(
         max_lon += 360
         bbox = [min_lon, min_lat, max_lon, max_lat]
 
-    _check_output_limits(bbox, width, height)
+    _check_output_limits(
+        bbox, width, height,
+        _MAX_METERS_PER_PIXEL_BY_COLLECTION.get(collection_type, _MAX_METERS_PER_PIXEL),
+    )
 
     body = {
         "input": {
@@ -183,18 +230,11 @@ def _fetch(
         "evalscript": evalscript,
     }
 
-    token = _get_token()
-    headers = {
-        "Authorization": "Bearer " + token,
-        "Content-Type": "application/json",
-        "Accept": mime_type,
-    }
-
     logger.info(
         "Fetching collection=%s  bbox=%s  %dx%d px  format=%s",
         collection_type, bbox, width, height, output_format,
     )
-    resp = requests.post(_PROCESS_URL, headers=headers, json=body, timeout=90)
+    resp = _post_with_retries(body, mime_type, timeout, max_retries)
 
     if not resp.ok:
         try:
@@ -221,13 +261,18 @@ def _fetch(
     # Optionally save to disk
     saved_path: Optional[str] = None
     if save_path:
-        p = resolve_run_path(save_path)
-        p.write_bytes(image_bytes)
+        p = resolve_run_path(save_path) if resolve_save_path else Path(save_path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_name(p.name + ".part")
+        tmp.write_bytes(image_bytes)
+        tmp.replace(p)  # atomic: no half-written files if interrupted
         saved_path = str(p.resolve())
         logger.info("Saved to %s", saved_path)
 
+    pu_header = resp.headers.get("x-processingunits-spent")
     return {
-        "image_b64": base64.b64encode(image_bytes).decode("ascii"),
+        "processing_units": float(pu_header) if pu_header else None,
+        "image_b64": base64.b64encode(image_bytes).decode("ascii") if return_image else None,
         "media_type": mime_type,
         "width": actual_w,
         "height": actual_h,
@@ -235,6 +280,51 @@ def _fetch(
         "evalscript": str(body),
         "saved_path": saved_path,
     }
+
+def _post_with_retries(
+    body: dict, mime_type: str, timeout: float, max_retries: int
+) -> requests.Response:
+    """POST to the Process API, retrying transient failures with backoff.
+
+    A 401 triggers one token refresh (tokens can expire mid-run). Returns the
+    last response; the caller turns a non-ok response into an error.
+    """
+    refreshed = False
+    attempt = 0
+    while True:
+        headers = {
+            "Authorization": "Bearer " + _get_token(),
+            "Content-Type": "application/json",
+            "Accept": mime_type,
+        }
+        try:
+            resp = requests.post(_PROCESS_URL, headers=headers, json=body, timeout=timeout)
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            if attempt >= max_retries:
+                raise
+            reason, retry_after = f"network error ({exc})", None
+        else:
+            if resp.status_code == 401 and not refreshed:
+                refreshed = True
+                _get_token(force_refresh=True)
+                continue
+            if resp.status_code not in _RETRY_STATUS or attempt >= max_retries:
+                return resp
+            reason, retry_after = f"HTTP {resp.status_code}", resp.headers.get("Retry-After")
+
+        wait = _retry_wait(attempt, retry_after)
+        logger.warning("%s; retry %d/%d in %.0fs", reason, attempt + 1, max_retries, wait)
+        time.sleep(wait)
+        attempt += 1
+
+
+def _retry_wait(attempt: int, retry_after: Optional[str]) -> float:
+    """Seconds to wait: Retry-After when it is a number of seconds, else exponential backoff."""
+    try:
+        return float(retry_after)
+    except (TypeError, ValueError):  # absent, or an HTTP date
+        return 2 ** attempt * 5
+
 
 def validate_bands(query_bands: list[str], true_bands: list[str]) -> bool:
     return set(query_bands).issubset(true_bands)
@@ -941,6 +1031,18 @@ def _es_s5p_raw(band_name: str) -> str:
     )
 
 
+def _es_s5p_raw_with_mask(band_name: str) -> str:
+    """Raw FLOAT32 band plus dataMask (2 bands) — dataMask is 0 where the
+    pixel was removed by minQa or has no overpass, so NaN and filtered
+    pixels can be told apart from genuine values downstream."""
+    return (
+        "//VERSION=3\n"
+        f'function setup(){{return{{input:[{{bands:["{band_name}","dataMask"]}}],'
+        'output:{bands:2,sampleType:"FLOAT32"}}}\n'
+        f"function evaluatePixel(s){{return[s.{band_name},s.dataMask]}}"
+    )
+
+
 def fetch_sentinel5p_l2(
     bbox: list[float],
     start_date: str,
@@ -953,6 +1055,10 @@ def fetch_sentinel5p_l2(
     height: int = 512,
     save_path: Optional[str] = None,
     as_geotiff: bool = False,
+    min_qa: Optional[int] = None,
+    timeliness: Optional[str] = None,
+    with_data_mask: bool = False,
+    **fetch_kwargs,
 ) -> dict:
     """
     Fetch a Sentinel-5P L2 trace-gas product.
@@ -976,6 +1082,23 @@ def fetch_sentinel5p_l2(
     as_geotiff: when True, returns a georeferenced GeoTIFF with the raw,
     unscaled physical value (mol/m², DU, etc.) as FLOAT32 instead of the
     0-1 clamped/scaled display greyscale — required for quantitative use.
+
+    min_qa: Sentinel Hub `minQa` processing option (0-100). Pixels with
+    qa_value*100 below it come back as no-data. The per-pixel qa_value
+    itself is not exposed as a band. Sentinel Hub's default for NO2 is 75.
+
+    timeliness: optional "NRTI" | "OFFL" | "RPRO" data filter. Leave None
+    for multi-year series: CDSE serves RPRO (v2.4 reprocessing) up to
+    mid-2022 and OFFL afterwards, with a single product per orbit, so
+    filtering on "OFFL" silently drops 2018-2022.
+
+    with_data_mask: with as_geotiff and a preset, return [band, dataMask].
+
+    fetch_kwargs: forwarded to _fetch (timeout, max_retries, return_image,
+    resolve_save_path).
+
+    One product type per request: NO2 and CLOUD_FRACTION (CLOUD product)
+    cannot be combined in a single evalscript.
     """
     if evalscript is None:
         if custom_bands:
@@ -988,9 +1111,15 @@ def fetch_sentinel5p_l2(
                     f"Unknown S5P preset '{preset}'. "
                     f"Choose: {', '.join(_S5P_BAND_MAP.keys())}"
                 )
-            evalscript = _es_s5p_raw(band) if as_geotiff else _es_s5p_single(band)
+            if as_geotiff:
+                evalscript = _es_s5p_raw_with_mask(band) if with_data_mask else _es_s5p_raw(band)
+            else:
+                evalscript = _es_s5p_single(band)
         else:
             raise ValueError("Provide preset=, custom_bands=, or evalscript=.")
+
+    proc = {"minQa": int(min_qa)} if min_qa is not None else None
+    data_filter_extra = {"timeliness": timeliness} if timeliness else None
 
     return _fetch(
         collection_type="sentinel-5p-l2",
@@ -1002,6 +1131,9 @@ def fetch_sentinel5p_l2(
         height=height,
         save_path=save_path,
         output_format="tiff" if as_geotiff else "jpeg",
+        data_filter_extra=data_filter_extra,
+        processing_options=proc,
+        **fetch_kwargs,
     )
 
 

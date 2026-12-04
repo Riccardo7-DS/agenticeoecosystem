@@ -126,6 +126,8 @@ scripts/local/
 # Archived tools, manual verification, local launchers and root aliases stay local.
 /scripts/*
 !/scripts/README.md
+!/scripts/run_virtual_lab_example.py
+!/scripts/render_virtual_lab_report.py
 !/scripts/generation/
 /scripts/generation/*
 !/scripts/generation/run_generate.py

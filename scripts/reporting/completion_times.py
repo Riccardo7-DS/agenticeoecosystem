@@ -1,8 +1,9 @@
 """Summarise wall-clock time per completed request from generation logs.
 
 Results files do not store durations, but the generation logs do. Each saved
-answer is matched to its log entry by task ID and token counts, so a rerun or
-superseded attempt is never timed in place of the answer that was scored.
+answer is matched to its log entry by model, pipeline, task ID and token counts,
+so neither a superseded attempt nor another model's run is timed in its place.
+An answer copied in from a different run shows up as "no_log".
 
 Requests that depend on EUMETSAT or CDS (cdsapi) downloads are excluded because
 their duration reflects API queueing. A task is excluded for every model when
@@ -10,6 +11,7 @@ its reference workflow uses such a tool, and for one model when that model
 called one anyway.
 
     python scripts/reporting/completion_times.py --logs-dir logs \
+        --omit-tasks data/tasks/tasks_rewritten4.json \
         --results "EVE (multi)=data/candidate_reruns/eve_multi/results_EVE.json" \
         --output-dir data/completion_times
 """
@@ -26,10 +28,11 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 TASKS = ROOT / "data/tasks"
 ENTRY = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) [A-Z]+ \S+ — ")
+RUN = re.compile(r"Rebuilding agents — pipeline=(\S+)  model=(\S+)")
 START = re.compile(r"\[\d+/\d+\] Task (TASK_\w+):")
 DONE = re.compile(r"→ Done in ([\d.]+)s — \d+ step\(s\)  tokens: (\d+) in / (\d+) out")
 
-Key = tuple[str, int, int]
+Key = tuple[str, str, str, int, int]
 
 
 def queued_tools(mapping: dict[str, Any]) -> set[str]:
@@ -40,29 +43,32 @@ def queued_tools(mapping: dict[str, Any]) -> set[str]:
 
 
 def read_durations(paths: list[Path]) -> dict[Key, float]:
-    """Map (task ID, input tokens, output tokens) to seconds; the latest entry wins."""
+    """Map (model, pipeline, task ID, input tokens, output tokens) to seconds; latest wins."""
     found: dict[Key, tuple[datetime, float]] = {}
     for path in paths:
-        task_id = None
+        run = task_id = None
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             entry = ENTRY.match(line)
             if not entry:
                 continue
-            if start := START.search(line, entry.end()):
+            if rebuilt := RUN.search(line, entry.end()):
+                run, task_id = (rebuilt[2], rebuilt[1]), None
+            elif start := START.search(line, entry.end()):
                 task_id = start[1]
-            elif task_id and (done := DONE.search(line, entry.end())):
+            elif run and task_id and (done := DONE.search(line, entry.end())):
                 stamp = datetime.strptime(entry[1], "%Y-%m-%d %H:%M:%S")
-                key = (task_id, int(done[2]), int(done[3]))
+                key = (*run, task_id, int(done[2]), int(done[3]))
                 if key not in found or stamp >= found[key][0]:
                     found[key] = (stamp, float(done[1]))
                 task_id = None
     return {key: seconds for key, (_, seconds) in found.items()}
 
 
-def collect(label: str, tasks: list[dict[str, Any]], cohort: set[str], excluded: set[str],
+def collect(label: str, results: dict[str, Any], cohort: set[str], excluded: set[str],
             tools: set[str], durations: dict[Key, float]) -> list[dict[str, Any]]:
     """Give every cohort task one row whose status says why it is or is not timed."""
-    saved = {task["task_ID"]: task for task in tasks}
+    saved = {task["task_ID"]: task for task in results["tasks"]}
+    run = (results["metadata"]["model"], results["metadata"]["pipeline"])
     rows = []
     for task_id in sorted(cohort):
         task = saved.get(task_id) or {}
@@ -75,7 +81,7 @@ def collect(label: str, tasks: list[dict[str, Any]], cohort: set[str], excluded:
         elif tools & {step["function_name"] for step in solution["steps"]}:
             status = "excluded_called"
         else:
-            key = (task_id, task.get("generated_solution_input_tokens"),
+            key = (*run, task_id, task.get("generated_solution_input_tokens"),
                    task.get("generated_solution_output_tokens"))
             seconds = durations.get(key)
             status = "no_log" if seconds is None else "timed"
@@ -120,7 +126,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results", action="append", required=True, metavar="LABEL=PATH")
-    parser.add_argument("--logs-dir", type=Path, default=ROOT / "logs")
+    parser.add_argument("--logs-dir", type=Path, action="append",
+                        help="Searched recursively; repeat for several folders (default: logs)")
+    parser.add_argument("--omit-tasks", type=Path,
+                        help="Task file whose tasks are left out of the scored set")
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
 
@@ -128,18 +137,22 @@ def main() -> None:
     tools = queued_tools(json.loads((TASKS / "tool_agent_mapping.json").read_text(encoding="utf-8")))
     scored = [task for task in benchmark if "Scope Awareness" not in task["task_labels"]]
     cohort = {task["task_ID"] for task in scored}
+    if args.omit_tasks:
+        cohort -= {task["task_ID"]
+                   for task in json.loads(args.omit_tasks.read_text(encoding="utf-8"))["tasks"]}
     excluded = {task["task_ID"] for task in scored
                 if any(step["function_name"] in tools
                        for solution in task["reference_solutions"] for step in solution["steps"])}
-    durations = read_durations(sorted(args.logs_dir.rglob("*.log")))
+    durations = read_durations([path for folder in args.logs_dir or [ROOT / "logs"]
+                                for path in sorted(folder.rglob("*.log"))])
 
     rows, summaries = [], []
     for item in args.results:
         label, separator, path = item.partition("=")
         if not separator:
             parser.error(f"--results needs LABEL=PATH, got {item!r}")
-        tasks = json.loads(Path(path).read_text(encoding="utf-8"))["tasks"]
-        model_rows = collect(label, tasks, cohort, excluded, tools, durations)
+        results = json.loads(Path(path).read_text(encoding="utf-8"))
+        model_rows = collect(label, results, cohort, excluded, tools, durations)
         rows += model_rows
         summaries.append(summarise(model_rows))
 

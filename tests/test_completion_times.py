@@ -20,7 +20,7 @@ class CompletionTimeTests(unittest.TestCase):
     def test_failed_attempt_is_not_timed_and_retry_is_matched_by_tokens(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             log = self.write_log(Path(folder), [
-                "Rebuilding agents — pipeline=multi  model=eve  provider=eve  temperature=0.0",
+                "Rebuilding agents — pipeline=multi  model=EVE  provider=eve  temperature=0.0",
                 "[1/3] Task TASK_a: first", "  → Done in 9.0s — 1 step(s)  tokens: 10 in / 2 out\n1. x()",
                 "[2/3] Task TASK_b: failed", "  → ERROR on task TASK_b: timeout",
                 "[3/3] Task TASK_a: retry",
@@ -34,7 +34,7 @@ class CompletionTimeTests(unittest.TestCase):
             return {"task_ID": name, "generated_solution": {"steps": [{"function_name": tool}]},
                     "generated_solution_input_tokens": 1, "generated_solution_output_tokens": 1}
 
-        results = {"metadata": {"model": "eve", "pipeline": "single"},
+        results = {"metadata": {"model": "Eve", "pipeline": "single"},
                    "tasks": [task("a", "buffer"), task("b", "fetch_era5_land"), task("c", "buffer"),
                              task("e", "buffer")]}
         rows = timing.collect("m", results, set("abcde"), {"c"}, {"fetch_era5_land"}, {

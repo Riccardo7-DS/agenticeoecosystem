@@ -19,6 +19,7 @@ called one anyway.
 import argparse
 import csv
 from datetime import datetime
+from fnmatch import fnmatch
 import json
 from pathlib import Path
 import re
@@ -52,7 +53,7 @@ def read_durations(paths: list[Path]) -> dict[Key, float]:
             if not entry:
                 continue
             if rebuilt := RUN.search(line, entry.end()):
-                run, task_id = (rebuilt[2], rebuilt[1]), None
+                run, task_id = (rebuilt[2].lower(), rebuilt[1]), None
             elif start := START.search(line, entry.end()):
                 task_id = start[1]
             elif run and task_id and (done := DONE.search(line, entry.end())):
@@ -68,7 +69,7 @@ def collect(label: str, results: dict[str, Any], cohort: set[str], excluded: set
             tools: set[str], durations: dict[Key, float]) -> list[dict[str, Any]]:
     """Give every cohort task one row whose status says why it is or is not timed."""
     saved = {task["task_ID"]: task for task in results["tasks"]}
-    run = (results["metadata"]["model"], results["metadata"]["pipeline"])
+    run = (results["metadata"]["model"].lower(), results["metadata"]["pipeline"])
     rows = []
     for task_id in sorted(cohort):
         task = saved.get(task_id) or {}
@@ -128,6 +129,9 @@ def main() -> None:
     parser.add_argument("--results", action="append", required=True, metavar="LABEL=PATH")
     parser.add_argument("--logs-dir", type=Path, action="append",
                         help="Searched recursively; repeat for several folders (default: logs)")
+    parser.add_argument("--skip-logs", action="append", default=[], metavar="GLOB",
+                        help="Ignore logs whose path matches, such as later reruns that were not scored: "
+                             "an identical answer there would otherwise replace the scored run's time")
     parser.add_argument("--omit-tasks", type=Path,
                         help="Task file whose tasks are left out of the scored set")
     parser.add_argument("--output-dir", type=Path, required=True)
@@ -144,7 +148,8 @@ def main() -> None:
                 if any(step["function_name"] in tools
                        for solution in task["reference_solutions"] for step in solution["steps"])}
     durations = read_durations([path for folder in args.logs_dir or [ROOT / "logs"]
-                                for path in sorted(folder.rglob("*.log"))])
+                                for path in sorted(folder.rglob("*.log"))
+                                if not any(fnmatch(str(path), glob) for glob in args.skip_logs)])
 
     rows, summaries = [], []
     for item in args.results:

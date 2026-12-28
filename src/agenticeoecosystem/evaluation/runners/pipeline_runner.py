@@ -48,6 +48,8 @@ def run_pipeline(
         task_text: The natural-language task prompt.
         pipeline : "multi" (google-adk orchestrator + native sub-agents — the
                    current multi-agent system, see agents/multi_agent.py),
+                   "single_adk" (one google-adk agent holding the same tools as
+                   "multi", see agents/single_agent.py),
                    "single" (one LangGraph agent, all tools), or
                    "multi_legacy" (older LangGraph supervisor + sub-agents in
                    client.py — superseded by "multi"; missing cdse, eumetsat,
@@ -61,9 +63,12 @@ def run_pipeline(
     import nest_asyncio
     nest_asyncio.apply()
 
-    if pipeline == "multi":
+    if pipeline in ("multi", "single_adk"):
         import json as _json
-        import agenticeoecosystem.agents.multi_agent as _adk
+        if pipeline == "multi":
+            import agenticeoecosystem.agents.multi_agent as _adk
+        else:
+            import agenticeoecosystem.agents.single_agent as _adk
 
         loop = asyncio.get_event_loop()
         coro = _adk.get_ans_tool_path(task_text)
@@ -218,12 +223,14 @@ def generate_solutions(
                            the EVE gateway, "vllm" routes to a local vLLM
                            server, "openai"/"openrouter"/"mistral" route to the
                            real, billed API, any other value falls back to
-                           "eve"), "single" (one LangGraph agent, all tools), or
+                           "eve"), "single_adk" (one google-adk agent with the
+                           same tools, model client and limits as "multi"),
+                           "single" (one LangGraph agent, all tools), or
                            "multi_legacy" (older LangGraph supervisor +
                            sub-agents in client.py — superseded by "multi").
         agent_models     : Per-agent model overrides for pipeline="multi_legacy",
                            e.g. {"gis": ("mistral-small-24b", "vllm")}. Ignored
-                           for pipeline="single" or pipeline="multi".
+                           for every other pipeline.
         task_timeout     : Max wall-clock seconds for a single task's run_pipeline()
                            call. A timed-out task raises asyncio.TimeoutError, which
                            is caught below like any other per-task error — the loop
@@ -250,12 +257,12 @@ def generate_solutions(
         if agent_models:
             logger.warning("agent_models is ignored when pipeline='single'")
         _single.rebuild_agent(model, provider=model_provider, temperature=temperature)
-    elif pipeline == "multi":
+    elif pipeline in ("multi", "single_adk"):
         if agent_models:
-            logger.warning("agent_models is ignored when pipeline='multi' (ADK orchestrator)")
+            logger.warning("agent_models is ignored when pipeline='%s' (google-adk)", pipeline)
         if model_provider not in ("eve", "vllm", "openai", "openrouter", "mistral"):
             logger.warning(
-                "pipeline='multi' only supports provider='eve' (internal EVE "
+                "pipeline='multi' and 'single_adk' only support provider='eve' (internal EVE "
                 "gateway), 'vllm' (local server), 'openai' (real OpenAI API, "
                 "real billing), 'openrouter' (real OpenRouter API, real "
                 "billing), or 'mistral' (real Mistral API, real billing) — "
@@ -277,6 +284,13 @@ def generate_solutions(
         from agenticeoecosystem.utils.healthcheck import run_preflight_healthcheck, require_healthy_services
         healthcheck_results = asyncio.get_event_loop().run_until_complete(run_preflight_healthcheck())
         require_healthy_services(healthcheck_results)
+        # Recorded so that two runs can be shown to have had the same tool groups.
+        from agenticeoecosystem.agents.subagents import ALL_SUB_AGENTS
+        tasks.metadata["sub_agents"] = sorted(agent.name for agent in ALL_SUB_AGENTS)
+        if pipeline == "single_adk":
+            from agenticeoecosystem.agents import single_agent
+            asyncio.get_event_loop().run_until_complete(
+                single_agent.require_unique_tool_names(single_agent.root))
     else:  # "multi_legacy"
         import agenticeoecosystem.client.client as _client
         _client.rebuild_agents(model, provider=model_provider, temperature=temperature, agent_models=agent_models)
@@ -300,12 +314,16 @@ def generate_solutions(
             logger.info("  → Skipped (already solved, %d steps)", len(task.generated_solution))
             continue
 
+        # A failed attempt must stay empty, not keep an answer from an earlier run.
+        task.generated_solution = None
+        task.generated_solution_input_tokens = None
+        task.generated_solution_output_tokens = None
+        task.candidate_artifacts = []
         t0 = time.time()
         try:
             solution, inp_tok, out_tok = run_pipeline(task.task_text, pipeline=pipeline, task_timeout=task_timeout)
             elapsed = time.time() - t0
             task.generated_solution = solution
-            task.candidate_artifacts = []
             task.generated_solution_input_tokens = inp_tok
             task.generated_solution_output_tokens = out_tok
             if archive_evidence:

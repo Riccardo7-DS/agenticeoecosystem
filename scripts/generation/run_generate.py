@@ -68,9 +68,10 @@ def main() -> int:
                         help="Don't terminate the vLLM server this process launches — lets a "
                              "later invocation reuse the already-warm server for the same model "
                              "(launch_vllm() skip-relaunch detection) instead of reloading weights.")
-    parser.add_argument("--pipeline",             default="multi", choices=["multi", "single", "multi_legacy"],
+    parser.add_argument("--pipeline",             default="multi", choices=["multi", "single_adk", "single", "multi_legacy"],
                         help="Pipeline mode: 'multi' (google-adk orchestrator, the current "
-                             "multi-agent system — EVE-Instruct only), 'single' (one LangGraph "
+                             "multi-agent system), 'single_adk' (one google-adk agent holding "
+                             "the same tools as 'multi'), 'single' (one LangGraph "
                              "agent, all tools), or 'multi_legacy' (older LangGraph supervisor + "
                              "sub-agents in client.py, superseded by 'multi')")
     parser.add_argument("--agent-models",         default=None,

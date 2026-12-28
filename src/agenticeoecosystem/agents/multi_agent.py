@@ -439,9 +439,9 @@ async def call_agent_async(query: str, runner, user_id, session_id):
 
 
 
-async def get_ans_tool_path(query: str) -> str:
+async def get_ans_tool_path(query: str, agent_runner: Runner | None = None) -> str:
     """
-    Runs a query through the orchestrator in an isolated session and returns
+    Runs a query through the orchestrator (or `agent_runner`) in an isolated session and returns
     a JSON string with the final answer, the sequence of agents invoked, the
     leaf MCP tool calls (name + arguments) made to produce it, and total
     token usage across the run.
@@ -462,7 +462,7 @@ async def get_ans_tool_path(query: str) -> str:
     input_tokens = 0
     output_tokens = 0
 
-    async for event in runner.run_async(
+    async for event in (agent_runner or runner).run_async(
         user_id=USER_ID, session_id=session_id, new_message=content
     ):
         if event.author and (not agents_called or agents_called[-1] != event.author):

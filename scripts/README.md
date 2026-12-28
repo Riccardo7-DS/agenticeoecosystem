@@ -13,6 +13,7 @@ Shared evaluation and agent implementation lives under `src/agenticeoecosystem/`
 | `judging/` | `run_rubric_judges_batch.py` | Explicit trace/evidence rubric profile scoring. |
 | `references/` | `regenerate_numeric_ground_truths.py` | Recompute numerical references from the configured local snapshots. |
 | `reporting/` | `organize_judge_runs.sh` | Refresh historical-run index and pending rejudging inventory; no model calls. |
+| `reporting/` | `completion_times.py` | Time per completed request from generation logs, excluding EUMETSAT and CDS requests. |
 | `serving/` | Local model launchers | Machine-specific vLLM/VLM launchers, excluded from Git. |
 | `local/installers/` | Downloaded `.deb` files | Local installation artifacts, excluded from Git. |
 | `archive/reference_comparison/` | Retired scripts | Historical workflow-matching judge, orchestration and comparison tables. |

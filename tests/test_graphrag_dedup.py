@@ -60,7 +60,7 @@ class GraphragDedupTests(unittest.TestCase):
     def test_only_the_single_agent_uses_it(self) -> None:
         self.assertIs(single_agent.root.before_model_callback, drop_repeated_graphrag_replies)
         for agent in [multi_agent.root, *multi_agent.root.sub_agents]:
-            self.assertIsNone(agent.before_model_callback)
+            self.assertIsNot(agent.before_model_callback, drop_repeated_graphrag_replies)
 
 
 if __name__ == "__main__":

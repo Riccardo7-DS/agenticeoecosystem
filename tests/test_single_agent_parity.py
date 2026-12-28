@@ -1,4 +1,4 @@
-"""The google-adk single agent must differ from the multi-agent setup only in delegation."""
+"""The google-adk single agent must share the multi-agent setup's model, tools and prompts."""
 
 import asyncio
 import json

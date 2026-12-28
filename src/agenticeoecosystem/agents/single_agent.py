@@ -4,7 +4,8 @@ One google-adk agent holds every specialist's tools directly. It is derived from
 the multi-agent objects rather than configured separately, so the two setups
 cannot drift apart: same model client, tools, MCP servers, instructions, patches,
 loop guards, session handling, trace recording and token accounting. Only the
-split into an orchestrator and specialists is removed.
+split into an orchestrator and specialists is removed, and GraphRAG replies, which
+MCP delivers twice, reach the model once (see subagents/graphrag_dedup.py).
 
 The benchmarked models cannot read images, so in both setups the same vision
 model does that. Here vlm_agent is a tool that takes a request and returns text;
@@ -20,6 +21,7 @@ from google.adk.runners import Runner
 
 from agenticeoecosystem.agents import multi_agent
 from agenticeoecosystem.agents.subagents import ALL_SUB_AGENTS, llm
+from agenticeoecosystem.agents.subagents.graphrag_dedup import drop_repeated_graphrag_replies
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +107,7 @@ def build_single_agent(sub_agents: list[Agent], model: Any, orchestrator_prompt:
         # ADK exposes a single_turn sub-agent as a tool that takes a request.
         sub_agents=[vision[0].clone(update={"mode": "single_turn"})],
         on_tool_error_callback=_on_tool_error,
+        before_model_callback=drop_repeated_graphrag_replies,
     )
 
 

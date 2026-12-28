@@ -118,6 +118,7 @@ uv run python scripts/generation/run_generate.py \
 
 For the single-agent baseline, use `--pipeline single_adk`: one Google ADK agent with
 the same tools, model client, guards and limits as `multi`, but no delegation.
+GraphRAG replies, which MCP delivers twice, reach this agent once.
 `--pipeline single` is the older LangGraph agent, which has no vision tool. To start
 only some tool groups, in either ADK pipeline, set `AGENTICEO_SUBAGENTS`, for example
 `AGENTICEO_SUBAGENTS=cdse,gis,vlm`. `single_adk` always needs `vlm`. Results record the

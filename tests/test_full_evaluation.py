@@ -80,6 +80,20 @@ class FullEvaluationTests(unittest.TestCase):
         self.assertEqual(self.source.read_bytes(), original)
         self.assertEqual(report["candidates"][0]["validated_means"]["num_score"]["mean"], 1.0)
 
+    def test_changed_judge_stops_before_the_next_candidate(self) -> None:
+        second = self.save("second.json", json.loads(self.source.read_text()))
+        config = replace(self.config, results_files=(self.source, second),
+                         consistency_baseline=(self.root / "earlier.json",))
+        with patch.object(runner_module, "require_consistent_judges",
+                          side_effect=RuntimeError("changed")) as check:
+            with self.assertRaisesRegex(RuntimeError, "changed"):
+                self.run_mocked(config)
+        output = self.root / "judged/candidate_full_evaluation_v1.json"
+        check.assert_called_once_with([self.root / "earlier.json", output])
+        self.assertEqual(self.calls, ["aaj", "numeric", "deterministic", "rubric"])
+        saved = json.loads(output.read_text())["tasks"][0]["evaluator_evidence"]
+        self.assertEqual(saved["full_evaluation_v1.protocol"]["phase_results"]["rubric"]["judge_calls"], [])
+
     def test_task_specific_inspection_rules_exclude_reference_artifacts(self) -> None:
         payload = json.loads(self.strategies.read_text())
         payload['tasks'][0].update(evaluation_notes='Check the valid-pixel mask.',

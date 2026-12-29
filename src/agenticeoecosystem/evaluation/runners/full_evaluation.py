@@ -22,6 +22,7 @@ from ..evidence.candidate_evidence import (
     recorded_theme_reference,
 )
 from ..dataclasses import Solution, Task, TaskSet
+from ..judge_consistency import describe, require_consistent_judges
 from ..judges.deterministic_judge import DeterministicAnswerJudge
 from ..judges.trajectory_judge import TRAJECTORY_METHODS, TrajectoryJudge
 
@@ -75,6 +76,8 @@ class FullEvaluationConfig:
     resume: bool = True
     dry_run: bool = False
     tool_agent_mapping: Path = ROOT_DIR / "data/tasks/tool_agent_mapping.json"
+    openrouter_host: str | None = None
+    consistency_baseline: tuple[Path, ...] = ()
 
 
 class FullEvaluationRunner:
@@ -92,6 +95,8 @@ class FullEvaluationRunner:
             raise ValueError("An artifact manifest is allowed for exactly one candidate file")
         if config.candidate_references and len(config.results_files) != 1:
             raise ValueError("Candidate references are allowed for exactly one candidate file")
+        if config.openrouter_host and config.provider != "openrouter":
+            raise ValueError("An OpenRouter host needs the openrouter provider")
         if config.max_turns < 1 or config.gis_max_turns < 1:
             raise ValueError("Judge turn limits must be positive")
         self.strategies = self._index(self._read(config.strategies_file)["tasks"])
@@ -128,6 +133,7 @@ class FullEvaluationRunner:
         self.configuration_hash = digest({
             "protocol": PROTOCOL_VERSION, "model": config.model, "provider": config.provider,
             "temperature": config.temperature, "seed": config.seed,
+            "openrouter_host": config.openrouter_host,
             "max_turns": config.max_turns, "gis_max_turns": config.gis_max_turns,
             "strategies": self.strategies, "gt": self.ground_truths,
             "tool_agent_mapping": self.tool_agent_mapping,
@@ -428,6 +434,8 @@ class FullEvaluationRunner:
         return tasks, hashlib.sha256(text.encode()).hexdigest()
 
     def _evaluate_candidate(self, source: Path) -> dict[str, Any]:
+        from agenticeoecosystem.config.credentials import record_client_calls
+
         tasks, source_hash = self._load(source)
         output = self.config.output_dir / f"{source.stem}_{self.config.label}.json"
         if output.resolve() == source.resolve():
@@ -476,14 +484,16 @@ class FullEvaluationRunner:
                     for field in TASK_FIELDS:
                         getattr(task, field).pop(self.labels[phase], None)
                     LOGGER.info("%s %s: %s", source.name, task.task_ID, phase)
-                    try:
-                        if phase == "aaj":
-                            result = self._aaj(task, folder)
-                        else:
-                            result = getattr(self, f"_{phase}")(task)
-                    except Exception as error:
-                        LOGGER.exception("Evaluation phase failed: %s %s", task.task_ID, phase)
-                        result = {"status": "error", "reason": f"{type(error).__name__}: {error}"}
+                    with record_client_calls(self.config.openrouter_host) as calls:
+                        try:
+                            if phase == "aaj":
+                                result = self._aaj(task, folder)
+                            else:
+                                result = getattr(self, f"_{phase}")(task)
+                        except Exception as error:
+                            LOGGER.exception("Evaluation phase failed: %s %s", task.task_ID, phase)
+                            result = {"status": "error", "reason": f"{type(error).__name__}: {error}"}
+                    result["judge_calls"] = calls
                     record["phase_results"][phase] = result
                     task.evaluator_evidence[self.protocol_label] = record
                     write_json(output, tasks.model_dump(mode="json"))
@@ -558,9 +568,19 @@ class FullEvaluationRunner:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError as error:
                 raise RuntimeError("Another evaluation is writing this output directory") from error
-            summaries = [self._evaluate_candidate(path) for path in self.config.results_files]
+            summaries, judged = [], list(self.config.consistency_baseline)
+            consistency = None
+            for path in self.config.results_files:
+                summaries.append(self._evaluate_candidate(path))
+                if not self.config.dry_run:
+                    # Stop before paying for the next candidate if the judge has changed.
+                    judged.append(Path(summaries[-1]["output"]))
+                    consistency = require_consistent_judges(judged)
+            if consistency:
+                LOGGER.info("Judge consistency:\n%s", describe(consistency))
             report = {"protocol_version": PROTOCOL_VERSION, "dry_run": self.config.dry_run,
                       "incomplete": any(summary["incomplete"] for summary in summaries),
+                      "judge_consistency": consistency,
                       "candidates": summaries}
             write_json(self.config.output_dir / ("plan.json" if self.config.dry_run else "summary.json"), report)
         return report

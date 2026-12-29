@@ -78,6 +78,14 @@ class JudgeConsistencyTests(unittest.TestCase):
         report = consistency.check_judge_consistency([other, self.save("A", NORMAL, 9), self.save("B", NORMAL, 10)])
         self.assertEqual((report["status"], report["skipped_files"]), ("consistent", [str(other)]))
 
+    def test_scores_withheld_by_the_code_are_ignored(self) -> None:
+        path = self.save("none", [True] * 40, 9, truncated=False)
+        saved = json.loads(path.read_text())
+        for task in saved["tasks"]:
+            task["evaluator_evidence"]["v1.rubric"]["available"] = False
+        path.write_text(json.dumps(saved))
+        self.assertEqual(consistency.read_rubric_calls(path), [])
+
     def test_judges_are_compared_only_with_themselves(self) -> None:
         report = consistency.check_judge_consistency(
             [self.save("A", NORMAL, 9), self.save("B", [False] * 40, 9, judge="luna")])

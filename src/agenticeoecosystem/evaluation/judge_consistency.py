@@ -84,6 +84,9 @@ def read_rubric_calls(path: Path) -> list[RubricCall]:
             answer = ((task.get("generated_solution") or {}).get("final_answer") or "").strip()
             if not answer or not result.get("criteria"):
                 continue
+            # Without recorded evidence, the rubric code withholds the score, not the judge.
+            if not context.get("available", True):
+                continue
             # The last call produced the saved score; earlier ones were retries.
             last = (result.get("judge_calls") or [{}])[-1]
             at = datetime.fromisoformat(last["at"]) if last.get("at") else logged.get((source, task["task_ID"]))

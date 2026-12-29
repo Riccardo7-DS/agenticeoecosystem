@@ -127,7 +127,9 @@ python scripts/judging/check_judge_consistency.py data/judge_runs/current/<batch
 
 It exits with 1 if a judge changed and 2 if there was too little to compare. A flag needs
 a human decision, because candidates can also really differ. To confirm the cause, judge
-some earlier answers again. Two options of `run_full_evaluation.py` help:
+some earlier answers again. If the difference is real, copy its entry from `--report` into
+a JSON list, add the judge and a `reason`, and pass it with `--accepted`; it applies only
+while the counts stay the same. Two options of `run_full_evaluation.py` help:
 
 - `--consistency-baseline FILE ...` compares a run with files judged earlier.
 - `--openrouter-host NAME` allows only that host to answer.

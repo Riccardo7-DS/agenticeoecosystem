@@ -45,7 +45,7 @@ class JudgeConsistencyTests(unittest.TestCase):
     def test_the_october_pattern_is_caught(self) -> None:
         paths = [self.save("A", NORMAL, 9), self.save("B", NORMAL, 10),
                  self.save("lenient", [False] * 40 + [True], 19)]
-        with self.assertRaisesRegex(consistency.JudgeBehaviourChanged, "results_lenient: 1 of 41"):
+        with self.assertRaisesRegex(consistency.JudgeBehaviourChanged, "results_lenient, cut off evidence: 1 of 41"):
             consistency.require_consistent_judges(paths)
         self.assertEqual(self.changed(consistency.check_judge_consistency(paths)),
                          {("candidate", "results_lenient"), ("hour", "2026-10-08 19:00 UTC")})
@@ -63,20 +63,49 @@ class JudgeConsistencyTests(unittest.TestCase):
         paths = [self.save("A", NORMAL, 9), self.save("B", [True, False] * 20, 10)]
         self.assertEqual(consistency.require_consistent_judges(paths)["status"], "consistent")
 
+    def test_only_the_last_score_of_an_answer_counts(self) -> None:
+        paths = [self.save("A", NORMAL, 9), self.save("B", NORMAL, 10), self.save("C", [False] * 42, 19)]
+        repaired = json.loads(paths[2].read_text())
+        repaired["tasks"] = json.loads(self.save("again", NORMAL, 21).read_text())["tasks"]
+        again = self.root / "results_C_again.json"
+        again.write_text(json.dumps(repaired))
+        report = consistency.check_judge_consistency([again, *paths])
+        self.assertEqual((report["status"], report["judges"]["deepseek"]["answers"]), ("consistent", 126))
+
+    def test_other_files_in_a_folder_are_listed_and_skipped(self) -> None:
+        other = self.root / "results_input.json"
+        other.write_text('{"metadata": {}, "tasks": []}')
+        report = consistency.check_judge_consistency([other, self.save("A", NORMAL, 9), self.save("B", NORMAL, 10)])
+        self.assertEqual((report["status"], report["skipped_files"]), ("consistent", [str(other)]))
+
     def test_judges_are_compared_only_with_themselves(self) -> None:
         report = consistency.check_judge_consistency(
             [self.save("A", NORMAL, 9), self.save("B", [False] * 40, 9, judge="luna")])
         self.assertEqual(report["status"], "not_checked")
 
-    def test_complete_evidence_and_missing_answers_are_ignored(self) -> None:
+    def test_a_reviewed_difference_passes_until_the_scores_change(self) -> None:
+        paths = [self.save("A", NORMAL, 9), self.save("B", NORMAL, 10), self.save("C", [False] * 41)]
+        entry = {"judge": "deepseek", "kind": "candidate", "name": "results_C", "evidence": "cut off",
+                 "answers": 41, "withheld": 0}
+        self.assertEqual(consistency.check_judge_consistency(paths, [entry])["status"], "changed")
+        entry["reason"] = "Its answers cite their sources"
+        report = consistency.require_consistent_judges(paths, [entry])
+        self.assertIn("reviewed and accepted", consistency.describe(report))
+        self.save("C", [False] * 40 + [True])
+        with self.assertRaises(consistency.JudgeBehaviourChanged):
+            consistency.require_consistent_judges(paths, [entry])
+
+    def test_complete_evidence_is_compared_separately_and_missing_answers_ignored(self) -> None:
         empty = self.save("empty", [False] * 40, 9)
         saved = json.loads(empty.read_text())
         for task in saved["tasks"]:
             task["generated_solution"] = None
         empty.write_text(json.dumps(saved))
-        report = consistency.check_judge_consistency(
-            [self.save("full", [False] * 40, 9, truncated=False), empty])
-        self.assertEqual(report, {"status": "not_checked", "judges": {}})
+        full = self.save("full", [False] * 40, 9, truncated=False)
+        report = consistency.check_judge_consistency([full, empty, self.save("A", NORMAL, 9)])
+        self.assertEqual((report["status"], report["judges"]["deepseek"]["answers"]), ("not_checked", 82))
+        report = consistency.check_judge_consistency([full, self.save("B", NORMAL, 10, truncated=False)])
+        self.assertEqual(report["status"], "changed")
 
     def test_times_come_from_the_log_of_older_runs(self) -> None:
         path = self.save("Old", [False])

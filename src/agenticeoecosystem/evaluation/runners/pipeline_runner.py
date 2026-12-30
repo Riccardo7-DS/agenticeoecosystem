@@ -287,6 +287,8 @@ def generate_solutions(
         # Recorded so that two runs can be shown to have had the same tool groups.
         from agenticeoecosystem.agents.subagents import ALL_SUB_AGENTS
         tasks.metadata["sub_agents"] = sorted(agent.name for agent in ALL_SUB_AGENTS)
+        if os.getenv("MULTI_AGENT_DROP_TRANSFER_NOTE") == "1":
+            tasks.metadata["transfer_note"] = "dropped"
         if pipeline == "single_adk":
             from agenticeoecosystem.agents import single_agent
             asyncio.get_event_loop().run_until_complete(

@@ -14,6 +14,9 @@ _orphan_guard.apply()
 from agenticeoecosystem.agents.subagents import arxiv_rate_limit_retry as _arxiv_retry
 _arxiv_retry.apply()
 
+from agenticeoecosystem.agents.subagents import transfer_note_patch as _transfer_note_patch
+_transfer_note_patch.apply()
+
 from google.adk.agents.llm_agent import Agent
 
 from google.adk.models.lite_llm import LiteLlm

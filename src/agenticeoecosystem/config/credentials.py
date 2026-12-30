@@ -7,8 +7,13 @@ display a credential value for debugging.
 """
 
 import base64
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from datetime import datetime, timezone
 import logging
 import os
+from typing import Any
 
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
@@ -16,6 +21,50 @@ from openai import OpenAI
 
 load_dotenv()
 logger = logging.getLogger(__name__)
+
+
+_recorded_calls: ContextVar[list[dict[str, Any]] | None] = ContextVar("recorded_calls", default=None)
+_openrouter_host: ContextVar[str | None] = ContextVar("openrouter_host", default=None)
+
+
+@contextmanager
+def record_client_calls(openrouter_host: str | None = None) -> Iterator[list[dict[str, Any]]]:
+    """Record who answered each call of the OpenAI clients created inside this block.
+
+    openrouter_host restricts OpenRouter to that host, without fallback, because hosts
+    of the same model can behave differently.
+    """
+    calls: list[dict[str, Any]] = []
+    calls_token, host_token = _recorded_calls.set(calls), _openrouter_host.set(openrouter_host)
+    try:
+        yield calls
+    finally:
+        _recorded_calls.reset(calls_token)
+        _openrouter_host.reset(host_token)
+
+
+def _recorded(client: OpenAI, provider: str) -> OpenAI:
+    """Wrap this client's chat calls if a record_client_calls block is active."""
+    calls = _recorded_calls.get()
+    if calls is None:
+        return client
+    host = _openrouter_host.get() if provider == "openrouter" else None
+    create = client.chat.completions.create
+
+    def recorded_create(*args: Any, **kwargs: Any) -> Any:
+        if host:
+            kwargs["extra_body"] = {**(kwargs.get("extra_body") or {}),
+                                    "provider": {"only": [host], "allow_fallbacks": False}}
+        response = create(*args, **kwargs)
+        calls.append({
+            "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "model": getattr(response, "model", None),
+            "host": getattr(response, "provider", None),  # Only OpenRouter reports it.
+            "finish_reason": response.choices[0].finish_reason if response.choices else None})
+        return response
+
+    client.chat.completions.create = recorded_create
+    return client
 
 
 def mask_secret(value: str, visible: int = 4) -> str:
@@ -40,7 +89,7 @@ def _basic_auth_header(username_env: str = "EVE_USERNAME",
     return {"Authorization": f"Basic {token}"}
 
 
-def get_openai_client(
+def _build_openai_client(
     provider: str = "eve",
     base_url_env: str = "EVE_ENDPOINT",
 ) -> OpenAI:
@@ -87,6 +136,11 @@ def get_openai_client(
         api_key="EMPTY",
         default_headers=_basic_auth_header(),
     )
+
+
+def get_openai_client(provider: str = "eve", base_url_env: str = "EVE_ENDPOINT") -> OpenAI:
+    """Return the client from _build_openai_client, recorded inside record_client_calls()."""
+    return _recorded(_build_openai_client(provider, base_url_env), provider)
 
 
 class _EVEChatOpenAI(ChatOpenAI):

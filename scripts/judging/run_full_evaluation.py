@@ -35,6 +35,10 @@ def parse_config() -> FullEvaluationConfig:
                         help="Candidate-bound source/support validity attestations, keyed by task ID")
     parser.add_argument("--candidate-references", type=Path,
                         help="One candidate's recovered references (recover_candidate_numeric_evidence.py), keyed by task ID")
+    parser.add_argument("--openrouter-host",
+                        help="Use only this OpenRouter host, because hosts of one model can judge differently")
+    parser.add_argument("--consistency-baseline", nargs="+", default=[], type=Path,
+                        help="Files judged earlier by the same judge, to compare this run with")
     parser.add_argument("--task-ids", nargs="+", default=[])
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--seed", type=int, default=42)
@@ -51,6 +55,7 @@ def parse_config() -> FullEvaluationConfig:
         tool_agent_mapping=args.tool_agent_mapping,
         artifact_manifest=args.artifact_manifest, reference_validations=args.reference_validations,
         candidate_references=args.candidate_references,
+        openrouter_host=args.openrouter_host, consistency_baseline=tuple(args.consistency_baseline),
         task_ids=tuple(args.task_ids), temperature=args.temperature, seed=args.seed,
         max_turns=args.max_turns, gis_max_turns=args.gis_max_turns,
         resume=args.resume, dry_run=args.dry_run)

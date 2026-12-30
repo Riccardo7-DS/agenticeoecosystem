@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 from fastmcp import FastMCP
 import asyncio
-from typing import Union, List, Optional
+from typing import Literal, Union, List, Optional
 import logging
 import sys
 import threading
@@ -734,6 +734,7 @@ async def fetch_era5_land(
     days: Union[str, List[str]] = "all",
     times: Union[str, List[str]] = "all",
     area: Optional[List[float]] = None,
+    download_format: Optional[Literal['zip', 'unarchived']] = None,
 ) -> str:
     """
     Downloads ERA5-Land hourly data (0.1° spatial resolution, land surfaces only).
@@ -748,6 +749,9 @@ async def fetch_era5_land(
     :param days: List of days or 'all'. Default: 'all'.
     :param times: List of times or 'all'. Default: 'all'.
     :param area: Optional bounding box [north, west, south, east] in decimal degrees.
+    :param download_format: Optional. 'unarchived' asks CDS for a plain NetCDF file, which
+        the other tools can open. 'zip' asks for a zip archive, which they can't. If omitted,
+        CDS decides, and it usually sends hourly ERA5-Land data as a zip archive.
     """
     output_filename = _coerce_output_path(output_filename, f"land_{variable}_{year}{month}")
     request = {
@@ -760,6 +764,8 @@ async def fetch_era5_land(
     }
     if area:
         request['area'] = area
+    if download_format:
+        request['download_format'] = download_format
     return await _internal_fetch_and_inspect('reanalysis-era5-land', request, output_filename)
 
 

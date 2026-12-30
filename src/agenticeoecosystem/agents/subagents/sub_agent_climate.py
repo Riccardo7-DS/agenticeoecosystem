@@ -43,7 +43,8 @@ CDS (Copernicus Climate Data Store) MCP server.
   output_filename, days='all', times='all', area=None): ERA5 hourly data on
   one or multiple pressure levels. `pressure_level` can be an int or list.
 - fetch_era5_land(variable, year, month, output_filename, days='all',
-  times='all', area=None): ERA5-Land hourly data (0.1° resolution, land only).
+  times='all', area=None, download_format=None): ERA5-Land hourly data
+  (0.1° resolution, land only).
   Use for soil moisture, runoff, and land-surface variables at higher resolution.
 
 === DOWNLOAD — PRE-COMPUTED DAILY STATISTICS ===

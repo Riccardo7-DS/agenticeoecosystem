@@ -132,6 +132,7 @@ scripts/local/
 !/scripts/reporting/
 /scripts/reporting/*
 !/scripts/reporting/organize_judge_runs.sh
+!/scripts/reporting/completion_times.py
 
 # Benchmark ground truths are versioned in data/tasks/.
 # Candidate runs, scores and score-derived paper figures stay local.

@@ -116,8 +116,13 @@ uv run python scripts/generation/run_generate.py \
   --archive-evidence
 ```
 
-Use `--pipeline single` for single-agent runs. Give each model and pipeline a
-separate output directory. To resume generation, load its saved results file and
+For the single-agent baseline, use `--pipeline single_adk`: one Google ADK agent with
+the same tools, model client, guards and limits as `multi`, but no delegation.
+GraphRAG replies, which MCP delivers twice, reach this agent once.
+`--pipeline single` is the older LangGraph agent, which has no vision tool. To start
+only some tool groups, in either ADK pipeline, set `AGENTICEO_SUBAGENTS`, for example
+`AGENTICEO_SUBAGENTS=cdse,gis,vlm`. `single_adk` always needs `vlm`. Results record the
+groups under `metadata.sub_agents`. Give each model and pipeline a separate output directory. To resume generation, load its saved results file and
 add `--skip-solved`; see the [checkpoint guide](docs/benchmarking/candidate_reruns.md#resume-and-queue).
 
 The [interactive client](src/agenticeoecosystem/client/client.py) is also

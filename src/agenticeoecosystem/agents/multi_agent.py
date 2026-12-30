@@ -14,6 +14,9 @@ _orphan_guard.apply()
 from agenticeoecosystem.agents.subagents import arxiv_rate_limit_retry as _arxiv_retry
 _arxiv_retry.apply()
 
+from agenticeoecosystem.agents.subagents import transfer_note_patch as _transfer_note_patch
+_transfer_note_patch.apply()
+
 from google.adk.agents.llm_agent import Agent
 
 from google.adk.models.lite_llm import LiteLlm
@@ -439,9 +442,9 @@ async def call_agent_async(query: str, runner, user_id, session_id):
 
 
 
-async def get_ans_tool_path(query: str) -> str:
+async def get_ans_tool_path(query: str, agent_runner: Runner | None = None) -> str:
     """
-    Runs a query through the orchestrator in an isolated session and returns
+    Runs a query through the orchestrator (or `agent_runner`) in an isolated session and returns
     a JSON string with the final answer, the sequence of agents invoked, the
     leaf MCP tool calls (name + arguments) made to produce it, and total
     token usage across the run.
@@ -459,10 +462,11 @@ async def get_ans_tool_path(query: str) -> str:
     final_answer = "Agent did not produce a final response."
     agents_called = []
     tools_called = []
+    call_ids = []  # parallel to tools_called
     input_tokens = 0
     output_tokens = 0
 
-    async for event in runner.run_async(
+    async for event in (agent_runner or runner).run_async(
         user_id=USER_ID, session_id=session_id, new_message=content
     ):
         if event.author and (not agents_called or agents_called[-1] != event.author):
@@ -479,6 +483,7 @@ async def get_ans_tool_path(query: str) -> str:
                     tools_called.append(
                         {"function_name": fc.name, "arguments": dict(fc.args)}
                     )
+                    call_ids.append(fc.id)
 
                 fr = getattr(part, 'function_response', None)
                 if fr is not None:
@@ -489,11 +494,11 @@ async def get_ans_tool_path(query: str) -> str:
                             error_text = str(resp["error"])
                         elif resp.get("isError"):
                             error_text = str(resp.get("content") or resp)
-                    # Attach to the most recent still-unresolved call to this
-                    # same tool name (matches by name since concurrent calls to
-                    # the same sub-agent are disallowed by the system prompt).
-                    for entry in reversed(tools_called):
-                        if entry["function_name"] == fr.name and "tool_result" not in entry:
+                    # Pair by function-call id: one model turn can call the same
+                    # tool several times. Without an id, replies follow call order.
+                    for call_id, entry in zip(call_ids, tools_called):
+                        same_call = call_id == fr.id if fr.id else entry["function_name"] == fr.name
+                        if same_call and "tool_result" not in entry:
                             entry["tool_result"] = resp
                             if error_text:
                                 entry["error"] = error_text

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tvc"
+version = "0.1.0"
+description = "Tools or code? Matched-knowledge study of agentic Earth observation (first test)"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy>=2.2,<3",
+    "scipy>=1.14",
+    "rasterio>=1.4",
+    "mcp>=1.27,<2",
+    "openai>=1.60",
+    "python-dotenv>=1.1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+tvc = "tvc.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tvc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["docker: needs a working Docker daemon and the sandbox image"]

@@ -2,9 +2,12 @@
 
 import asyncio
 import json
+import os
+import subprocess
 
 import pytest
 
+from tvc import sandbox
 from tvc.agent import ARMS, Budget, Trace, library_docs, prompt, run_agent
 from tvc.cli import one_run, report
 from tvc.llm import ModelError
@@ -70,6 +73,14 @@ def test_tool_server_refuses_paths_outside_the_run(tmp_path):
                 {"stack_path": "/work/input/a.tif", "output_path": "/work/input/a.tif"}):
         with pytest.raises(Exception, match="outside|not allowed"):
             asyncio.run(s.call_tool("temporal_mean_backscatter", bad))
+
+
+@pytest.mark.parametrize("options,rootless", [('["name=seccomp,profile=builtin","name=rootless"]', True), ('["name=seccomp,profile=builtin"]', False)])
+def test_docker_user(options, rootless, monkeypatch):
+    monkeypatch.setattr(sandbox.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, options, ""))
+    sandbox.docker_user.cache_clear()
+    assert sandbox.docker_user() == ("0:0" if rootless else f"{os.getuid()}:{os.getgid()}")
+    sandbox.docker_user.cache_clear()
 
 
 @pytest.mark.docker

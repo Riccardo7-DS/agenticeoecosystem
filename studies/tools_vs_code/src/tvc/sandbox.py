@@ -4,6 +4,7 @@ Only the run's work folder is mounted, plus the expert library in the Library ar
 /work persist between calls; Python variables do not.
 """
 
+import functools
 import json
 import os
 import subprocess
@@ -17,6 +18,19 @@ OUTPUT_LIMIT = 8000
 
 class SandboxError(RuntimeError):
     """The sandbox itself failed, as opposed to the agent's code."""
+
+
+@functools.cache
+def docker_user() -> str:
+    """The container user that owns files as the caller does on the host.
+
+    Rootless Docker maps user 0 to the caller's own account, and any other number to an
+    unrelated one that cannot write to the run folder.
+    """
+    p = subprocess.run(["docker", "info", "--format", "{{json .SecurityOptions}}"], capture_output=True, text=True)
+    if p.returncode != 0:
+        raise SandboxError(p.stderr[-2000:])
+    return "0:0" if "rootless" in p.stdout else f"{os.getuid()}:{os.getgid()}"
 
 
 def _clip(text):
@@ -42,7 +56,7 @@ class Sandbox:
         if self.backend == "docker":
             cmd = ["docker", "run", "--rm", "-i", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:size=1g",
                    "--memory", self.memory, "--memory-swap", self.memory, "--cpus", self.cpus, "--pids-limit", "256",
-                   "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", f"{os.getuid()}:{os.getgid()}",
+                   "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", docker_user(),
                    "-v", f"{work}:/work", "-v", f"{work / 'input'}:/work/input:ro"]
             if self.library:
                 cmd += ["-v", f"{lib}:/opt/eo/eo_methods.py:ro", "-e", "PYTHONPATH=/opt/eo"]

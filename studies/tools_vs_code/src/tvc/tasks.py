@@ -54,7 +54,7 @@ def gen_ndwi(out: Path, seed: int) -> dict:
         _save(out / f"{name}.tif", dn, "uint16", 0)
     meta = {
         "product": "Sentinel-2 L2A", "processing_baseline": "05.09", "bands": {"B03": "green", "B08": "near infrared"},
-        "values": "digital numbers, offset not applied", "BOA_ADD_OFFSET": -1000, "QUANTIFICATION_VALUE": 10000, "nodata": 0,
+        "values": "digital numbers", "BOA_ADD_OFFSET": -1000, "QUANTIFICATION_VALUE": 10000, "nodata": 0,
     }
     (out / "metadata.json").write_text(json.dumps(meta, indent=2))
     truth = (green - nir) / (green + nir)

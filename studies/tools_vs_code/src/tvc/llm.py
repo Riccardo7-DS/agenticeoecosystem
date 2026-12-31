@@ -35,6 +35,8 @@ class ChatModel:
         c = r.choices[0]
         return {
             "content": c.message.content or "",
+            # Kept in the trace only. It is not sent back, so every model sees the same kind of history.
+            "reasoning": getattr(c.message, "reasoning", None) or getattr(c.message, "reasoning_content", None) or "",
             "tool_calls": [{"id": k.id, "name": k.function.name, "arguments": k.function.arguments} for k in c.message.tool_calls or []],
             "finish_reason": c.finish_reason, "tokens_in": r.usage.prompt_tokens, "tokens_out": r.usage.completion_tokens,
             "seconds": round(time.monotonic() - t, 2),

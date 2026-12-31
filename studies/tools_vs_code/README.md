@@ -55,6 +55,12 @@ Failures of the endpoint or the sandbox are marked `infrastructure`, never score
 - **With the task text only, averaging in decibels still counts as wrong** for `s1_mean`. Some may read the task that way, so report that failure separately.
 - **The expert library follows the published formulas and was written for this study.** It is not a copy of the APEx services. The soil moisture method differs from the APEx one, which scales in linear power and does not clip.
 
+- **Reasoning text is saved in the traces but not sent back** to the model on later turns. This may hold back models that rely on it.
+
+## Trial
+
+A trial on 31 December 2026 with Qwen3.6-27B, one run per cell, gave 11 valid runs and 1 silent error (`s1_mean` with the task text only, averaged in decibels). It showed that the test works. It does not compare the arms. After it, the `ndwi` metadata stopped saying that the offset is not applied, because that gave away the step the task tests.
+
 ## Limits
 
 One author wrote the generators, the library and the second implementations used in the tests, so a shared misunderstanding is possible. An independent Earth observation expert should review them before any result is published. The scenes are synthetic and clean. Three tasks cannot show which arm is better in general.
